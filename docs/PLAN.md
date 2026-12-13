@@ -1,7 +1,7 @@
 # Rencana Kerja — Jurnal Saham IDX Personal Edition
 
 **Versi target:** 3.3
-**Status:** Fase 0 (konsolidasi spesifikasi) selesai; Fase 1 belum dimulai
+**Status:** Fase 0 selesai; Fase 1 inti DB berjalan (001–007 lulus PGlite)
 **Tanggal:** 13 Desember 2026
 
 ## 1. Ringkasan
@@ -36,7 +36,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 1. [ ] Inisialisasi proyek: `supabase init`, struktur `supabase/migrations`, `src/`.
 2. [x] Migration `001`–`004`: schema core/support + composite ownership (§18.2, §18.13.2). Smoke test PGlite PG17 lulus; verifikasi Supabase lokal menunggu Docker.
-3. [ ] Migration `005`–`007`: helper fee/kas, replay, view.
+3. [x] Migration `005`–`007`: helper fee/kas, replay, view. Lulus PGlite: split/reverse split in-place, largest remainder, pecahan pending, cash compensation, snapshot idempoten.
 4. [ ] Migration `008`–`010`: RPC Phase 1, RLS/grant, seed master.
 5. [ ] Test SQL: T44, T45, T46, T49, T50 lulus.
 6. [ ] Test SQL: T47, T48 (split/kompensasi) lulus atau siap Phase 2.
@@ -73,7 +73,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| Docker/Supabase CLI belum ada | Fase 1 tidak bisa mulai | Pasang sebelum coding; jangan menunda test DB. |
+| Docker/Supabase CLI belum ada | Verifikasi Supabase lokal tertunda | Lanjut PGlite untuk SQL; pasang Docker sebelum uji RLS dengan role `authenticated`. |
 | Godaan menghitung FIFO di frontend | Angka ganda/tidak konsisten | Gate B; UI hanya format. |
 | Migration tambalan | Schema divergen | Perbarui 001–010, bukan file fix baru. |
 | Replay mahal saat data besar | Dashboard lambat | Snapshot + index; ukur sebelum optimasi. |
@@ -83,5 +83,6 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 - Spesifikasi v3.3 lengkap dengan §18.
 - ADR 001–005 tersedia.
-- Belum ada kode aplikasi, migration, atau repo git.
-- Langkah berikutnya: review §18, lalu siapkan lingkungan dan migration 001–004.
+- Git repo aktif; migration 001–007 selesai dan lulus suite PGlite.
+- Belum ada kode aplikasi (Vite/frontend) dan RPC Phase 1.
+- Langkah berikutnya: `008_rpc_phase1.sql`, `009_rls_grants.sql`, `010_seed_master.sql`; lalu pasang Docker/Supabase CLI untuk verifikasi lokal sebelum UI.
