@@ -35,7 +35,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 **Langkah implementasi (urutan wajib):**
 
 1. [ ] Inisialisasi proyek: `supabase init`, struktur `supabase/migrations`, `src/`.
-2. [ ] Migration `001`–`004`: schema core/support + composite ownership (§18.2, §18.13.2).
+2. [x] Migration `001`–`004`: schema core/support + composite ownership (§18.2, §18.13.2). Smoke test PGlite PG17 lulus; verifikasi Supabase lokal menunggu Docker.
 3. [ ] Migration `005`–`007`: helper fee/kas, replay, view.
 4. [ ] Migration `008`–`010`: RPC Phase 1, RLS/grant, seed master.
 5. [ ] Test SQL: T44, T45, T46, T49, T50 lulus.
