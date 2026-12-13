@@ -724,7 +724,8 @@ $$;
 -- Snapshot harian (§5.10, §18.4.1)
 -- ============================================================
 
-create or replace function public.fn_snapshot_harian(
+create or replace function public.fn_snapshot_user(
+  p_user uuid,
   p_tanggal date default null
 ) returns void
 language plpgsql
@@ -736,85 +737,102 @@ declare
     p_tanggal,
     (now() at time zone 'Asia/Jakarta')::date
   );
-  v_user uuid;
 begin
-  for v_user in select user_id from public.profiles loop
-    perform public.fn_replay_core(v_user, v_tanggal);
+  if p_user is null then
+    raise exception 'VALIDATION_ERROR: user wajib diisi.' using errcode = '22023';
+  end if;
 
-    delete from public.snapshot_portofolio
-    where user_id = v_user and tanggal = v_tanggal;
+  perform public.fn_replay_core(p_user, v_tanggal);
 
-    insert into public.snapshot_portofolio (
-      user_id, sekuritas_id, tanggal, nilai_porto, nilai_kas, sumber_harga
-    )
+  delete from public.snapshot_portofolio
+  where user_id = p_user and tanggal = v_tanggal;
+
+  insert into public.snapshot_portofolio (
+    user_id, sekuritas_id, tanggal, nilai_porto, nilai_kas, sumber_harga
+  )
+  select
+    p_user,
+    s.id,
+    v_tanggal,
+    coalesce(p.nilai_porto, 0),
+    coalesce(public.fn_saldo_kas(p_user, s.id, v_tanggal), 0),
+    coalesce(p.sumber, 'fallback')
+  from public.sekuritas s
+  left join (
     select
-      v_user,
-      s.id,
-      v_tanggal,
-      coalesce(p.nilai_porto, 0),
-      coalesce(public.fn_saldo_kas(v_user, s.id, v_tanggal), 0),
-      coalesce(p.sumber, 'fallback')
-    from public.sekuritas s
+      l.sekuritas_id,
+      sum(l.lembar_sisa * coalesce(h.close_price, a.avg_cost))::numeric(20,2)
+        as nilai_porto,
+      case
+        when bool_or(h.close_price is null) then 'fallback'
+        when bool_or(h.sumber = 'manual') then 'manual'
+        else 'eod'
+      end as sumber
+    from tmp_lots l
+    left join lateral public.fn_harga_efektif(
+      p_user, l.kode_saham, v_tanggal
+    ) h on true
     left join (
       select
-        l.sekuritas_id,
-        sum(l.lembar_sisa * coalesce(h.close_price, a.avg_cost))::numeric(20,2)
-          as nilai_porto,
+        sekuritas_id,
+        kode_saham,
         case
-          when bool_or(h.close_price is null) then 'fallback'
-          when bool_or(h.sumber = 'manual') then 'manual'
-          else 'eod'
-        end as sumber
-      from tmp_lots l
-      left join lateral public.fn_harga_efektif(
-        v_user, l.kode_saham, v_tanggal
-      ) h on true
-      left join (
-        select
-          sekuritas_id,
-          kode_saham,
-          case
-            when sum(lembar_sisa) > 0
-            then round(sum(modal_sisa) / sum(lembar_sisa), 4)
-            else 0
-          end as avg_cost
-        from tmp_lots
-        where user_id = v_user
-        group by sekuritas_id, kode_saham
-      ) a on a.sekuritas_id = l.sekuritas_id and a.kode_saham = l.kode_saham
-      where l.user_id = v_user
-        and l.sekuritas_id is not null
-        and l.lembar_sisa > 0
-      group by l.sekuritas_id
-    ) p on p.sekuritas_id = s.id
-    where s.user_id = v_user
-      and (
-        p.sekuritas_id is not null
-        or public.fn_saldo_kas(v_user, s.id, v_tanggal) <> 0
-      );
+          when sum(lembar_sisa) > 0
+          then round(sum(modal_sisa) / sum(lembar_sisa), 4)
+          else 0
+        end as avg_cost
+      from tmp_lots
+      where user_id = p_user
+      group by sekuritas_id, kode_saham
+    ) a on a.sekuritas_id = l.sekuritas_id and a.kode_saham = l.kode_saham
+    where l.user_id = p_user
+      and l.sekuritas_id is not null
+      and l.lembar_sisa > 0
+    group by l.sekuritas_id
+  ) p on p.sekuritas_id = s.id
+  where s.user_id = p_user
+    and (
+      s.is_aktif
+      or p.sekuritas_id is not null
+      or public.fn_saldo_kas(p_user, s.id, v_tanggal) <> 0
+    );
 
-    insert into public.snapshot_portofolio (
-      user_id, sekuritas_id, tanggal, nilai_porto, nilai_kas, sumber_harga
-    )
-    select
-      v_user,
-      null,
-      v_tanggal,
-      coalesce(sum(nilai_porto), 0),
-      coalesce(sum(nilai_kas), 0),
-      case
-        when bool_or(sumber_harga = 'fallback') then 'fallback'
-        when bool_or(sumber_harga = 'manual') then 'manual'
-        else 'eod'
-      end
-    from public.snapshot_portofolio
-    where user_id = v_user
-      and tanggal = v_tanggal
-      and sekuritas_id is not null;
-  end loop;
+  insert into public.snapshot_portofolio (
+    user_id, sekuritas_id, tanggal, nilai_porto, nilai_kas, sumber_harga
+  )
+  select
+    p_user,
+    null,
+    v_tanggal,
+    coalesce(sum(nilai_porto), 0),
+    coalesce(sum(nilai_kas), 0),
+    case
+      when bool_or(sumber_harga = 'fallback') then 'fallback'
+      when bool_or(sumber_harga = 'manual') then 'manual'
+      else 'eod'
+    end
+  from public.snapshot_portofolio
+  where user_id = p_user
+    and tanggal = v_tanggal
+    and sekuritas_id is not null;
 end;
 $$;
 
+create or replace function public.fn_snapshot_harian(
+  p_tanggal date default null
+) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid;
+begin
+  for v_user in select user_id from public.profiles loop
+    perform public.fn_snapshot_user(v_user, p_tanggal);
+  end loop;
+end;
+$$;
 -- ============================================================
 -- Trigger replay statement-level (§18.4.9)
 -- ============================================================

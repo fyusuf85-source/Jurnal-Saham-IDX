@@ -1,7 +1,7 @@
 # Rencana Kerja — Jurnal Saham IDX Personal Edition
 
 **Versi target:** 3.3
-**Status:** Fase 0 selesai; Fase 1 inti DB berjalan (001–007 lulus PGlite)
+**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001–010), verifikasi Supabase lokal menunggu Docker
 **Tanggal:** 13 Desember 2026
 
 ## 1. Ringkasan
@@ -37,14 +37,14 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 1. [ ] Inisialisasi proyek: `supabase init`, struktur `supabase/migrations`, `src/`.
 2. [x] Migration `001`–`004`: schema core/support + composite ownership (§18.2, §18.13.2). Smoke test PGlite PG17 lulus; verifikasi Supabase lokal menunggu Docker.
 3. [x] Migration `005`–`007`: helper fee/kas, replay, view. Lulus PGlite: split/reverse split in-place, largest remainder, pecahan pending, cash compensation, snapshot idempoten.
-4. [ ] Migration `008`–`010`: RPC Phase 1, RLS/grant, seed master.
-5. [ ] Test SQL: T44, T45, T46, T49, T50 lulus.
-6. [ ] Test SQL: T47, T48 (split/kompensasi) lulus atau siap Phase 2.
-7. [ ] RPC transaksi/transfer + T52.
-8. [ ] Cash ledger, posisi, dashboard read-only.
-9. [ ] Harga manual, snapshot, backup/restore + T51.
+4. [x] Migration `008`–`010`: RPC Phase 1, RLS/grant, seed master. Lulus PGlite; verifikasi Supabase lokal menunggu Docker.
+5. [x] Test SQL: T44, T45, T46, T49, T50 lulus di PGlite (T44 dengan role `authenticated`/`anon`).
+6. [x] Test SQL: T47, T48 (split/kompensasi) lulus di PGlite.
+7. [x] RPC transaksi/transfer + T52 lulus di PGlite.
+8. [x] Cash ledger, posisi, dashboard read-only, TWR/IHSG, perbandingan broker.
+9. [~] Harga manual, snapshot, export JSON lulus; restore round-trip T51 belum diuji.
 10. [ ] UI: onboarding, broker, transaksi, portofolio, kas, laporan.
-11. [ ] Audit akhir: `rpc_rekonsiliasi`, grant, tidak ada service key di client.
+11. [ ] Audit akhir: backup/restore drill, grant di Supabase lokal, tidak ada service key di client.
 
 **Gate B (sebelum UI):** migration bersih + test replay/transfer/ownership lulus.
 **Gate C (selesai Fase 1):** T1–T28, T34–T52 lulus; backup/restore terbukti.
@@ -83,6 +83,9 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 - Spesifikasi v3.3 lengkap dengan §18.
 - ADR 001–005 tersedia.
-- Git repo aktif; migration 001–007 selesai dan lulus suite PGlite.
-- Belum ada kode aplikasi (Vite/frontend) dan RPC Phase 1.
-- Langkah berikutnya: `008_rpc_phase1.sql`, `009_rls_grants.sql`, `010_seed_master.sql`; lalu pasang Docker/Supabase CLI untuk verifikasi lokal sebelum UI.
+- Git repo aktif; migration 001–010 selesai dan lulus suite PGlite.
+- RPC Phase 1 lengkap: mutasi transaksi/transfer, baca dashboard/portofolio/TWR/perbandingan/realized, validasi, rekonsiliasi, export JSON.
+- RLS/grant diuji dengan role `authenticated` dan `anon` di PGlite; 4 negative ownership test tetap gagal sesuai harapan.
+- Seed 10 saham + kalender fallback 2026; benchmark IHSG belum diisi data resmi.
+- Belum ada kode aplikasi (Vite/frontend).
+- Langkah berikutnya: pasang Docker/Supabase CLI, ulangi T44/T49 dan restore T51 di Supabase lokal, lalu scaffold UI Fase 1. Jangan menghitung finansial di TypeScript.
