@@ -1,7 +1,7 @@
 # Rencana Kerja — Jurnal Saham IDX Personal Edition
 
 **Versi target:** 3.3
-**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001–010); Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, arus dana manual, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) selesai di UI + RPC 011–014 (teruji PGlite); PWA offline + security headers + idle logout selesai; migration 011–012 sudah diterapkan ke Supabase Cloud, migration 013–016 menunggu dijalankan
+**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001–010); Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, arus dana manual, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) selesai di UI + RPC 011–014 (teruji PGlite); PWA offline + security headers + idle logout selesai; seluruh migration 001–016 sudah diterapkan dan divalidasi di Supabase Cloud
 **Tanggal:** 16 Desember 2026
 
 ## 1. Ringkasan
@@ -42,7 +42,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 6. [x] Test SQL: T47, T48 (split/kompensasi) lulus di PGlite.
 7. [x] RPC transaksi/transfer + T52 lulus di PGlite.
 8. [x] Cash ledger, posisi, dashboard read-only, TWR/IHSG, perbandingan broker.
-9. [~] Harga manual, snapshot, export JSON lulus; restore round-trip T51 belum diuji.
+9. [x] Harga manual, snapshot, export JSON lulus; restore round-trip T51 tervalidasi manual di cloud.
 10. [x] UI: onboarding placeholder, broker/pengaturan, transaksi (RPC), portofolio (read), dana/ledger.
 11. [x] UI laporan dasar (realized + perbandingan broker), transfer (RPC), split/reverse split + kompensasi (RPC 011).
 12. [x] UI Rencana Trading + evaluasi, Dividen tunai/saham, kartu Skor Disiplin di Laporan (RPC 012).
@@ -101,10 +101,10 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 - Spesifikasi v3.3 lengkap dengan §18.
 - ADR 001–005 tersedia.
-- Git repo aktif; migration 001–010 selesai dan lulus suite PGlite. Migration 011 (split/kompensasi) dan 012 (rencana/dividen/skor) lulus uji PGlite dan sudah diterapkan ke Supabase Cloud. Migration 013 (impor/batal batch), 014 (reminder/notifikasi/pelajaran/aturan), 015 (restore), dan 016 (pesan error RPC) lulus uji PGlite dan menunggu diterapkan ke cloud.
+- Git repo aktif; migration 001–010 selesai dan lulus suite PGlite. Migration 011 (split/kompensasi) dan 012 (rencana/dividen/skor) lulus uji PGlite dan sudah diterapkan ke Supabase Cloud. Migration 013 (impor/batal batch), 014 (reminder/notifikasi/pelajaran/aturan), 015 (restore), dan 016 (pesan error RPC) lulus uji PGlite serta sudah diterapkan dan divalidasi di cloud.
 - RPC Phase 1 lengkap: mutasi transaksi/transfer, baca dashboard/portofolio/TWR/perbandingan/realized, validasi, rekonsiliasi, export JSON.
 - RPC Phase 2: validasi split, simpan/hapus aksi korporasi, input kompensasi (realized + kas idempoten), rencana/evaluasi, dividen tunai/saham, skor disiplin, impor/batal batch, pelajaran saat jual, reminder cerdas lulus uji PGlite.
 - RLS/grant diuji dengan role `authenticated` dan `anon` di PGlite; 4 negative ownership test tetap gagal sesuai harapan. Kolom `notifikasi` hanya `dibaca` yang boleh di-update user; `fn_reminder` internal tidak dapat dipanggil `authenticated`/`anon`.
 - Seed 10 saham + kalender fallback 2026; benchmark IHSG belum diisi data resmi. Flag `calendar_estimated=true` muncul selama kalender belum terverifikasi resmi.
 - Frontend scaffold aktif (Vite+React+TS+Tailwind). Halaman: Dashboard (aset, kartu ringkasan, posisi teratas/terbawah, blok Reminder, warning harga fallback), Transaksi (RPC + aturan/pelajaran + pengingat saat jual), Portofolio (read), Laporan + Skor Disiplin, Transfer, Aksi Korporasi, Rencana, Watchlist, Dividen, Dana, Impor CSV/Excel, Pengaturan (broker+backup JSON), Auth, Onboarding placeholder. Header mobile/desktop memiliki bell notifikasi + badge unread.
-- Langkah berikutnya: terapkan `013_rpc_impor.sql`–`016_rpc_pesan_error.sql` di Supabase SQL Editor (001–012 sudah di cloud), uji E2E cloud (impor, watchlist, reminder/notifikasi, pelajaran saat jual, restore round-trip), lalu cloud deploy/cron/monitoring. Jangan menghitung finansial di TypeScript.
+- Langkah berikutnya: cloud deploy (Vercel + env `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`), cron reminder/notifikasi, dan monitoring. Jangan menghitung finansial di TypeScript.

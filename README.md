@@ -2,7 +2,7 @@
 
 Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dibangun dengan React + TypeScript + Vite + Supabase.
 
-**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, dan logout otomatis idle juga sudah ada. Database memakai Supabase Cloud; migration `001`–`012` sudah diterapkan, `013_rpc_impor.sql`, `014_rpc_reminder_notifikasi.sql`, `015_rpc_restore.sql`, dan `016_rpc_pesan_error.sql` menunggu dijalankan lewat SQL Editor.
+**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, dan logout otomatis idle juga sudah ada. Database memakai Supabase Cloud; seluruh migration `001`–`016` sudah diterapkan dan divalidasi di cloud.
 
 ## Dokumen
 
@@ -71,7 +71,7 @@ npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
   (stateful, lewat `page.route`), sehingga tidak membutuhkan kredensial cloud. Alur: login →
   onboarding → transaksi → transfer → dashboard → laporan, logout/login, dan route guard.
 - CI (`.github/workflows/ci.yml`) menjalankan lint, typecheck, unit test, build, SQL test, dan E2E.
-- Uji E2E cloud (impor, watchlist, reminder/notifikasi, restore round-trip) dijalankan manual setelah
+- Uji manual cloud (impor, watchlist, reminder/notifikasi, restore round-trip) sudah divalidasi setelah
   migration `013`–`016` diterapkan ke Supabase Cloud.
 
 ## Backup & restore

@@ -16,12 +16,12 @@ Urutan dan isi mengikuti `docs/SPEC.md` v3.3 §18.13.2.
 | `010_seed_master.sql` | selesai | 10 saham + kalender fallback 2026; benchmark sengaja kosong |
 | `011_rpc_phase2.sql` | selesai | RPC split/reverse split, hapus aksi, input kompensasi + grant |
 | `012_rpc_rencana_dividen.sql` | selesai | RPC rencana trading, evaluasi rencana, dividen, skor disiplin, win rate per alasan + grant |
-| `013_rpc_impor.sql` | selesai (menunggu diterapkan ke Supabase Cloud) | RPC impor batch transaksi (`rpc_impor_transaksi`) + batalkan batch (`rpc_impor_batalkan`) + grant; `001`–`012` sudah diterapkan ke cloud |
-| `014_rpc_reminder_notifikasi.sql` | selesai (menunggu diterapkan ke Supabase Cloud) | `rpc_transaksi_simpan` 15 arg + `p_is_aturan`, `rpc_pelajaran_saat_jual`, `fn_reminder` internal, `rpc_reminder_cerdas`, grant kolom `notifikasi.dibaca` |
-| `015_rpc_restore.sql` | selesai (menunggu diterapkan ke Supabase Cloud) | `fn_restore_json(p_data, p_user)` + `fn_restore_snapshot_batch` (hanya `service_role`), audit trigger menghormati `app.restore`; dipakai `scripts/restore.mjs` |
-| `016_rpc_pesan_error.sql` | selesai (menunggu diterapkan ke Supabase Cloud) | `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` dengan pesan error detail (`v_msg`), signature tetap |
+| `013_rpc_impor.sql` | selesai | RPC impor batch transaksi (`rpc_impor_transaksi`) + batalkan batch (`rpc_impor_batalkan`) + grant |
+| `014_rpc_reminder_notifikasi.sql` | selesai | `rpc_transaksi_simpan` 15 arg + `p_is_aturan`, `rpc_pelajaran_saat_jual`, `fn_reminder` internal, `rpc_reminder_cerdas`, grant kolom `notifikasi.dibaca` |
+| `015_rpc_restore.sql` | selesai | `fn_restore_json(p_data, p_user)` + `fn_restore_snapshot_batch` (hanya `service_role`), audit trigger menghormati `app.restore`; dipakai `scripts/restore.mjs` |
+| `016_rpc_pesan_error.sql` | selesai | `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` dengan pesan error detail (`v_msg`), signature tetap |
 
-Status cloud: `001`–`012` sudah diterapkan; `013`–`016` menunggu dijalankan manual lewat Supabase SQL Editor.
+Status cloud: `001`–`016` sudah diterapkan ke Supabase Cloud.
 
 ## Test SQL
 
@@ -64,7 +64,7 @@ tidak ada baris `test_hasil`, atau ada `ok=false`.
 12. RPC rencana/dividen/skor diuji PGlite: rencana aktif unik per broker+saham+arah, evaluasi final, dividen tunai dari lembar ex-date, dividen saham modal 0, update/hapus memicu replay, idempotensi client request, dan skor dengan normalisasi bobot.
 13. RPC impor diuji PGlite: impor sukses + fee default broker, urutan beli-sebelum-jual di tanggal sama, idempotensi `idempotency_key` (batch lama dikembalikan), error validasi hard all-or-nothing, oversell di-rollback, duplikat exact/external_id/dalam batch dilewati, batal batch menghapus transaksi + replay + idempoten, penolakan batal bila ada batch dependen, isolasi kepemilikan user B, serta grant hanya `authenticated`.
 14. RPC reminder/notifikasi/pelajaran diuji PGlite (77 assertion): overload tunggal `rpc_transaksi_simpan` 15 arg + `p_is_aturan` (validasi catatan minimal 3 karakter, null saat update mempertahankan nilai lama), `rpc_pelajaran_saat_jual` invoker maks 3 terbaru + isolasi user, seluruh 7 trigger `fn_reminder` dengan prioritas/maks 3 per hari/dedupe/dismiss-aware, `rpc_reminder_cerdas` definer, `fn_reminder` tidak dapat dipanggil langsung oleh `authenticated`/`anon`, grant kolom `notifikasi.dibaca` (kolom lain ditolak), RLS `watchlist`/`reminder_dismissed`, serta flag `calendar_estimated` mengikuti verifikasi `hari_bursa`.
-15. Restore/backup diuji PGlite dua database (sumber → export JSON → `fn_restore_json` + `fn_restore_snapshot_batch` target kosong) dan `scripts/restore.mjs` lolos `node --check`. Uji round-trip sebagai `service_role` nyata di Supabase Cloud (T51) dilakukan manual setelah `015_rpc_restore.sql` diterapkan.
+15. Restore/backup diuji PGlite dua database (sumber → export JSON → `fn_restore_json` + `fn_restore_snapshot_batch` target kosong) dan `scripts/restore.mjs` lolos `node --check`. Uji round-trip sebagai `service_role` nyata di Supabase Cloud (T51) sudah dilakukan manual setelah `015_rpc_restore.sql` diterapkan.
 16. Perubahan pesan error detail `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` diletakkan di `016_rpc_pesan_error.sql` agar `008_rpc_phase1.sql` yang sudah diterapkan ke cloud tidak diedit. `rpc_transaksi_simpan` sudah tercakup di `014_rpc_reminder_notifikasi.sql`.
 
 ## Menjalankan nanti
