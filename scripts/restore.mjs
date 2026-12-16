@@ -89,7 +89,7 @@ Environment:
   RESTORE_USER_ID                         Alternatif pengganti --user.
 
 Langkah sebelum menjalankan script (lihat docs/RESTORE.md):
-  1. Siapkan project Supabase baru dan jalankan migration 001–018.
+  1. Siapkan project Supabase baru dan jalankan migration 001–019.
   2. Buat satu user auth dengan email yang sama; salin UUID user.
   3. Jalankan script ini dari komputer sendiri.
   4. Login ke aplikasi, lalu buka Laporan untuk menjalankan rpc_rekonsiliasi.

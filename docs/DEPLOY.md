@@ -14,17 +14,16 @@ Vercel, cron, monitoring (Sentry + UptimeRobot + `sync_log`), dan backup terjadw
 
 | Komponen | Status di repo | Yang perlu dilakukan pemilik akun |
 |---|---|---|
-| Migration `001`–`016` | Sudah diterapkan & divalidasi di Supabase Cloud | — |
-| Migration `017_cron_jobs.sql` | Siap (helper cron + jadwal pg_cron) | Terapkan di SQL Editor + aktifkan ekstensi `pg_cron` |
-| Migration `018_backup_service.sql` | Siap (`fn_export_json_service`) | Terapkan di SQL Editor |
-| Frontend + PWA + header keamanan | Siap (`vercel.json`) | Deploy ke Vercel + isi env |
+| Migration `001`–`018` | Sudah terpasang di Supabase Cloud | Verifikasi `cron.job` di SQL Editor |
+| Migration `019_service_role_grants.sql` | Siap (grant eksplisit `service_role`) | Terapkan di SQL Editor (wajib agar backup/health check bisa mengakses tabel) |
+| Frontend + PWA + header keamanan | Live di Vercel; header lengkap, env Supabase belum terisi | Isi env Production (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) lalu redeploy |
 | Sentry (scrub PII/nominal) | Siap (`src/lib/monitoring.ts`, `src/lib/sentryScrub.ts`) | Buat project Sentry, isi `VITE_SENTRY_DSN`, redeploy |
-| Cron reminder/snapshot/rekonsiliasi/retensi | Siap (migration `017`) | Aktifkan `pg_cron` dan pastikan jadwal aktif |
-| Backup terjadwal | Siap (`scripts/backup.mjs`) | Jadwalkan mingguan di komputer sendiri/lokasi pribadi |
-| Health check + alert | Siap (`scripts/check-health.mjs`, `.github/workflows/health.yml`) | Isi Secrets GitHub / webhook / UptimeRobot |
+| Cron reminder/snapshot/rekonsiliasi/retensi | Migration `017` terpasang; jadwal `pg_cron` perlu diverifikasi | Jalankan query `cron.job`; aktifkan `pg_cron` + ulangi `017` bila kosong |
+| Backup terjadwal | Backup manual pertama tersimpan di `D:\Backup\JurnalSaham`; `sync_log` menunggu `019` | Terapkan `019`, ulangi backup, pastikan task mingguan aktif |
+| Health check + alert | Workflow aktif tetapi belum pernah jalan; Secrets belum diisi | Isi Secrets GitHub / webhook / UptimeRobot |
 
-Deployment Vercel dan penerapan migration ke Supabase Cloud membutuhkan login/akses akun
-pemilik; langkah di bawah ini adalah prosedur lengkap yang harus dijalankan sekali.
+Penerapan migration `019`, pengisian env Vercel, Secrets GitHub, dan layanan monitoring
+membutuhkan akses akun pemilik; langkah di bawah ini adalah prosedur lengkapnya.
 
 Pengujian lokal tanpa cloud: `npm test` sudah menjalankan uji end-to-end `backup.mjs`,
 `check-health.mjs`, dan `restore.mjs` terhadap server PostgREST tiruan (`src/test/opsScripts.test.ts`),
@@ -35,16 +34,20 @@ backup. `npm run test:sql` menjalankan round-trip backup/restore T51 di PGlite.
 
 ## 1. Supabase Cloud
 
-### 1.1 Terapkan migration `017` dan `018`
+### 1.1 Terapkan migration `019` (dan pastikan `017`–`018` + `pg_cron`)
 
-Jangan mengubah migration `001`–`016` yang sudah diterapkan. Tambahkan dua migration baru:
+Jangan mengubah migration `001`–`018` yang sudah terpasang. Project cloud saat ini sudah memuat
+`001`–`018`; yang wajib diterapkan adalah migration additive `019_service_role_grants.sql`.
 
 1. Buka **Supabase Dashboard → Database → Extensions**, aktifkan **`pg_cron`** (jika belum).
    Ekstensi ini gratis dan tersedia di paket Free.
-2. Buka **SQL Editor**, jalankan isi `supabase/migrations/017_cron_jobs.sql`.
-   Jika muncul `NOTICE: pg_cron belum aktif` atau `pg_cron tidak tersedia`, aktifkan ekstensi
-   lewat Dashboard lalu jalankan ulang file `017` (aman/idempoten).
-3. Jalankan isi `supabase/migrations/018_backup_service.sql`.
+2. Buka **SQL Editor**, jalankan isi `supabase/migrations/019_service_role_grants.sql`
+   (idempoten). Tanpa ini `service_role` ditolak `42501 permission denied for table ...` saat
+   backup/health check mengakses `sync_log`/`profiles`.
+3. Jika project belum pernah menjalankan `017`/`018` (mis. project baru): jalankan
+   `017_cron_jobs.sql` lalu `018_backup_service.sql`; project baru kosong menjalankan `001`–`019`
+   berurutan. Jika `017` sudah terpasang tetapi jadwal belum muncul (mis. `pg_cron` baru
+   diaktifkan belakangan), jalankan ulang `017` (aman/idempoten).
 
 Verifikasi di SQL Editor:
 
@@ -57,6 +60,12 @@ select
   has_function_privilege('authenticated', 'public.fn_cron_snapshot()', 'execute') as auth_cron,
   has_function_privilege('service_role', 'public.fn_cron_snapshot()', 'execute') as service_cron,
   has_function_privilege('authenticated', 'public.fn_export_json_service(uuid)', 'execute') as auth_export;
+
+-- Grant 019: service_role bisa baca/tulis tabel, anon/authenticated tetap ditolak
+select
+  has_table_privilege('service_role', 'public.sync_log', 'select') as service_sync_select,
+  has_table_privilege('service_role', 'public.sync_log', 'insert') as service_sync_insert,
+  has_table_privilege('anon', 'public.sync_log', 'select') as anon_sync_select;
 
 -- Uji manual (opsional; mengisi sync_log)
 select public.fn_cron_snapshot();
@@ -209,7 +218,7 @@ mengeluarkan warning (tidak merah). Workflow ini **tidak** membuat artifact/back
 dipicu jadwal/manual. Karena repo publik, jangan pernah menambahkan workflow yang mengunggah
 file backup ke artifact repo.
 
-Jalankan sekali secara manual setelah migration `017` aktif dan backup pertama sukses.
+Jalankan sekali secara manual setelah migration `019` diterapkan dan backup pertama tercatat di `sync_log`.
 
 ### 4.3 UptimeRobot
 
@@ -227,6 +236,10 @@ Jalankan sekali secara manual setelah migration `017` aktif dan backup pertama s
 ## 5. Backup terjadwal
 
 ### 5.1 Siapkan backup lokal
+
+> Prasyarat: migration `019_service_role_grants.sql` sudah diterapkan agar script dapat mencatat
+> `sync_log`. Tanpa itu file backup tetap tersimpan, tetapi muncul peringatan
+> `permission denied for table sync_log`.
 
 1. Salin UUID user dari **Supabase Dashboard → Authentication → Users**.
 2. Buat file `.env.backup` di root proyek (sudah diabaikan `.gitignore` lewat pola `.env.*`;
@@ -270,7 +283,7 @@ Jalankan sekali secara manual setelah migration `017` aktif dan backup pertama s
 
 ### 5.2 Urutan aktivasi yang disarankan
 
-1. Terapkan migration `017` + `018`, aktifkan `pg_cron`; tunggu/picu satu siklus cron atau uji
+1. Terapkan migration `019` (dan `017`–`018` bila belum), aktifkan `pg_cron`; tunggu/picu satu siklus cron atau uji
    manual `select public.fn_cron_snapshot();`.
 2. Deploy Vercel + env Supabase/Sentry; login dari HP dan desktop.
 3. Jalankan `scripts/backup.mjs` sekali; pastikan file dan `sync_log` `backup` sukses.
@@ -289,7 +302,7 @@ Jalankan sekali secara manual setelah migration `017` aktif dan backup pertama s
 
 ## 6. Checklist rilis online
 
-- [ ] Migration `017` + `018` diterapkan; `pg_cron` aktif; 4 job tampil di `cron.job`.
+- [ ] Migration `001`–`019` terpasang (termasuk `019` grant `service_role`); `pg_cron` aktif; 4 job tampil di `cron.job`.
 - [ ] `sync_log` menunjukkan reminder/snapshot/rekonsiliasi sukses 3 hari berturut-turut.
 - [ ] Vercel production aktif dengan HTTPS; env hanya URL + anon key (+ Sentry DSN).
 - [ ] Header CSP/HSTS/X-Frame/X-Content-Type/Referrer/Permissions terverifikasi.
@@ -311,6 +324,8 @@ Jalankan sekali secara manual setelah migration `017` aktif dan backup pertama s
 
 | Gejala | Penyebab / solusi |
 |---|---|
+| `permission denied for table sync_log` / `profiles` (`42501`) saat backup/health check | Migration `019_service_role_grants.sql` belum diterapkan; jalankan di SQL Editor. |
+| Situs Vercel menampilkan “Supabase belum terhubung” | Env `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` belum diisi di Vercel Production; isi lalu redeploy. |
 | `fn_export_json_service gagal ... could not find` | Migration `018` belum diterapkan. |
 | 017 selesai tapi `cron.job` kosong | `pg_cron` belum aktif; aktifkan di Dashboard → Extensions lalu jalankan ulang `017`. |
 | Health check: `belum ada catatan sukses` | Belum ada siklus cron/backup; jalankan manual atau tunggu jadwal. Sementara longgarkan batas: `--max-backup-days 0` dan `--max-snapshot-hours 0`. |

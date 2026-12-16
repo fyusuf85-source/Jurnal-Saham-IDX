@@ -79,7 +79,7 @@ node --env-file=.env.backup scripts/backup.mjs
 
 Script memanggil `fn_export_json_service` (migration `018`) sebagai `service_role`, menulis
 `jurnal-saham-backup-YYYY-MM-DD.json` ke `BACKUP_DIR`, menyimpan `BACKUP_KEEP` file terbaru,
-mencatat ringkasan ke `sync_log`, dan menolak anon/publishable key. Jangan pernah menaruh
+mencatat ringkasan ke `sync_log` (butuh grant `service_role` dari migration `019`), dan menolak anon/publishable key. Jangan pernah menaruh
 `.env.backup` atau folder `backups/` di repo/GitHub publik. Detail di [`DEPLOY.md`](DEPLOY.md) §5.
 
 ### 2.2 Export CSV per tabel (pelengkap)
@@ -116,7 +116,7 @@ Restore penuh dilakukan lewat `scripts/restore.mjs`, yang memanggil RPC `fn_rest
 - Backup JSON terbaru yang valid (`schema_version: "3.3"`).
 - Project Supabase baru (kosong) untuk tujuan restore.
 - Semua migration `supabase/migrations/001_extensions.sql` sampai
-  `018_backup_service.sql` sudah diterapkan **berurutan** di SQL Editor (atau lewat Supabase CLI
+  `019_service_role_grants.sql` sudah diterapkan **berurutan** di SQL Editor (atau lewat Supabase CLI
   jika tersedia). Folder migration adalah sumber kebenaran; jangan melewati salah satu file.
   (Jika `pg_cron` belum tersedia, `017_cron_jobs.sql` tetap berhasil dan hanya melewati blok
   jadwal dengan `NOTICE`; aktifkan `pg_cron` lalu jalankan ulang sesuai `DEPLOY.md`.)
@@ -128,7 +128,7 @@ Restore penuh dilakukan lewat `scripts/restore.mjs`, yang memanggil RPC `fn_rest
 
 1. **Amankan data lama.** Jika project lama masih bisa diakses, unduh backup JSON terbaru lewat
    Pengaturan → Backup. Simpan file `jurnal-saham-backup-YYYY-MM-DD.json` di tempat aman.
-2. **Siapkan project baru.** Buat project Supabase, lalu jalankan seluruh migration `001`–`018`
+2. **Siapkan project baru.** Buat project Supabase, lalu jalankan seluruh migration `001`–`019`
    secara berurutan.
 3. **Buat user auth.** Authentication → Users → Add user. Profil awal dibuat oleh trigger; jangan
    membuat profil dari client.

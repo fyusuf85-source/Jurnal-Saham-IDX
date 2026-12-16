@@ -248,6 +248,47 @@ begin
 end;
 $$;
 
+-- ============================================================
+-- T58 — Grant eksplisit service_role untuk akses tabel/sequence/view
+-- (migration 019); anon tetap ditolak.
+-- ============================================================
+do $$
+declare
+  v_ok boolean;
+begin
+  v_ok :=
+    has_schema_privilege('service_role', 'public', 'usage')
+    and has_table_privilege('service_role', 'public.profiles', 'select')
+    and has_table_privilege('service_role', 'public.sync_log', 'select')
+    and has_table_privilege('service_role', 'public.sync_log', 'insert')
+    and has_table_privilege('service_role', 'public.snapshot_portofolio', 'select')
+    and has_table_privilege('service_role', 'public.v_cash_ledger', 'select')
+    and has_sequence_privilege(
+      'service_role', 'public.sync_log_id_seq', 'usage'
+    )
+    and has_function_privilege(
+      'service_role', 'public.fn_export_json_service(uuid)', 'execute'
+    )
+    and not has_table_privilege('anon', 'public.profiles', 'select')
+    and not has_table_privilege('anon', 'public.sync_log', 'select')
+    and not has_table_privilege('authenticated', 'public.sync_log', 'select');
+
+  perform pg_temp.tc_report(
+    'T58',
+    'Grant 019: service_role bisa baca/tulis tabel & sequence; anon/authenticated tetap ditolak',
+    v_ok,
+    format(
+      'tabel=%s sync=%s view=%s seq=%s anon=%s',
+      has_table_privilege('service_role', 'public.profiles', 'select'),
+      has_table_privilege('service_role', 'public.sync_log', 'insert'),
+      has_table_privilege('service_role', 'public.v_cash_ledger', 'select'),
+      has_sequence_privilege('service_role', 'public.sync_log_id_seq', 'usage'),
+      has_table_privilege('anon', 'public.profiles', 'select')
+    )
+  );
+end;
+$$;
+
 select no, nama, ok, detail from test_hasil order by no;
 
 rollback;

@@ -57,14 +57,9 @@ async function setupDb() {
     as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant execute on function auth.uid() to anon, authenticated, service_role;
-    -- Tiru default privilege Supabase untuk service_role (bypass RLS).
-    grant usage on schema public to service_role;
-    alter default privileges in schema public
-      grant select, insert, update, delete on tables to service_role;
-    alter default privileges in schema public
-      grant usage, select on sequences to service_role;
-    alter default privileges in schema public
-      grant execute on functions to service_role;
+    -- Tidak ada default privilege service_role untuk schema public di sini:
+    -- meniru project Supabase Cloud yang menolak akses tabel langsung
+    -- sampai migration 019_service_role_grants.sql memberi grant eksplisit.
   `);
 
   const files = fs

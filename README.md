@@ -2,7 +2,7 @@
 
 Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dibangun dengan React + TypeScript + Vite + Supabase.
 
-**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, logout otomatis idle, integrasi monitoring Sentry (scrub PII/nominal), health check `sync_log`, dan script backup terjadwal juga sudah ada. Database memakai Supabase Cloud; migration `001`–`016` sudah diterapkan dan divalidasi di cloud, sedangkan `017`–`018` (cron + backup service) siap diterapkan mengikuti [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, logout otomatis idle, integrasi monitoring Sentry (scrub PII/nominal), health check `sync_log`, dan script backup terjadwal juga sudah ada. Database memakai Supabase Cloud; migration `001`-`018` (termasuk cron & backup service) sudah terpasang di cloud (jadwal `pg_cron` perlu diverifikasi di SQL Editor), sedangkan `019_service_role_grants.sql` (grant eksplisit `service_role`) siap diterapkan mengikuti [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Dokumen
 
@@ -48,8 +48,8 @@ npm install
 # VITE_SUPABASE_URL=...
 # VITE_SUPABASE_ANON_KEY=...   (jangan pernah memakai service_role di client)
 # opsional VITE_SENTRY_DSN=...
-# project baru: jalankan migration 001-018 berurutan di Supabase SQL Editor
-# project cloud yang sudah berjalan: terapkan 017-018 dan aktifkan pg_cron (lihat docs/DEPLOY.md)
+# project baru: jalankan migration 001-019 berurutan di Supabase SQL Editor
+# project cloud yang sudah berjalan: terapkan 019 dan pastikan pg_cron + jadwal aktif (lihat docs/DEPLOY.md)
 npm run dev
 ```
 
@@ -64,13 +64,13 @@ npm run lint          # ESLint (TypeScript, React hooks, refresh)
 npm run typecheck     # tsc --noEmit
 npm run check:scripts # cek sintaks scripts backup/health/restore
 npm test              # unit test Vitest + uji e2e script ops (backup/health/restore vs mock PostgREST)
-npm run test:sql      # SQL test suite 35 test (T1–T32, T51/T51b, T53–T57) di PGlite (tanpa Docker/cloud)
+npm run test:sql      # SQL test suite 36 test (T1–T32, T51/T51b, T53–T58) di PGlite (tanpa Docker/cloud)
 npm run build         # typecheck + production build
 npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
 ```
 
 - `npm run test:sql` menjalankan `scripts/test-sql.mjs`: membuat database PGlite baru, menerapkan
-  seluruh migration `001`–`018` dengan stub `auth`, lalu menjalankan `supabase/tests/001_fifo.sql`–
+  seluruh migration `001`–`019` dengan stub `auth`, lalu menjalankan `supabase/tests/001_fifo.sql`–
   `005_ops.sql`–`006_restore_roundtrip.sql` di dalam transaksi yang di-rollback. Exit code 1 jika ada error SQL atau test gagal.
 - `npm run test:e2e` memakai Playwright terhadap Vite dev server (`npm run dev`) dengan backend Supabase tiruan
   (stateful, lewat `page.route`), sehingga tidak membutuhkan kredensial cloud. Alur: login →
@@ -79,7 +79,7 @@ npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
   SQL test, dan E2E.
 - Uji manual cloud (impor, watchlist, reminder/notifikasi, restore round-trip) sudah divalidasi setelah
   migration `013`–`016` diterapkan ke Supabase Cloud.
-- Operasional online (Vercel, `017`/`018`, `pg_cron`, Sentry, UptimeRobot, health check, backup
+- Operasional online (Vercel + env, `019`/`pg_cron`, Sentry, UptimeRobot, health check, backup
   mingguan) dijelaskan langkah demi langkah di [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Backup & restore
