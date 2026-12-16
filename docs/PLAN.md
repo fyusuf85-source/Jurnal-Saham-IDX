@@ -1,8 +1,8 @@
 # Rencana Kerja — Jurnal Saham IDX Personal Edition
 
 **Versi target:** 3.3
-**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001–010), verifikasi Supabase lokal menunggu Docker
-**Tanggal:** 13 Desember 2026
+**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001–010); Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, arus dana manual, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) selesai di UI + RPC 011–014 (teruji PGlite); PWA offline + security headers + idle logout selesai; migration 011–012 sudah diterapkan ke Supabase Cloud, migration 013–016 menunggu dijalankan
+**Tanggal:** 16 Desember 2026
 
 ## 1. Ringkasan
 
@@ -34,7 +34,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 **Langkah implementasi (urutan wajib):**
 
-1. [ ] Inisialisasi proyek: `supabase init`, struktur `supabase/migrations`, `src/`.
+1. [x] Inisialisasi proyek: `supabase init`, struktur `supabase/migrations`, `src/`.
 2. [x] Migration `001`–`004`: schema core/support + composite ownership (§18.2, §18.13.2). Smoke test PGlite PG17 lulus; verifikasi Supabase lokal menunggu Docker.
 3. [x] Migration `005`–`007`: helper fee/kas, replay, view. Lulus PGlite: split/reverse split in-place, largest remainder, pecahan pending, cash compensation, snapshot idempoten.
 4. [x] Migration `008`–`010`: RPC Phase 1, RLS/grant, seed master. Lulus PGlite; verifikasi Supabase lokal menunggu Docker.
@@ -43,19 +43,37 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 7. [x] RPC transaksi/transfer + T52 lulus di PGlite.
 8. [x] Cash ledger, posisi, dashboard read-only, TWR/IHSG, perbandingan broker.
 9. [~] Harga manual, snapshot, export JSON lulus; restore round-trip T51 belum diuji.
-10. [ ] UI: onboarding, broker, transaksi, portofolio, kas, laporan.
-11. [ ] Audit akhir: backup/restore drill, grant di Supabase lokal, tidak ada service key di client.
+10. [x] UI: onboarding placeholder, broker/pengaturan, transaksi (RPC), portofolio (read), dana/ledger.
+11. [x] UI laporan dasar (realized + perbandingan broker), transfer (RPC), split/reverse split + kompensasi (RPC 011).
+12. [x] UI Rencana Trading + evaluasi, Dividen tunai/saham, kartu Skor Disiplin di Laporan (RPC 012).
+13. [ ] Audit akhir: backup/restore drill, grant di Supabase lokal, tidak ada service key di client.
 
 **Gate B (sebelum UI):** migration bersih + test replay/transfer/ownership lulus.
 **Gate C (selesai Fase 1):** T1–T28, T34–T52 lulus; backup/restore terbukti.
 
-### Fase 2 — Ditunda
+### Fase 2 — Sedang berjalan
 
-- Rencana trading + skor disiplin.
-- Dividen, split UI, kompensasi UI.
-- Impor CSV/Excel.
-- Watchlist, reminder, notifikasi.
-- PWA offline, cloud deploy, cron, monitoring.
+- [x] UI Laporan realized P/L + perbandingan broker.
+- [x] UI Transfer saham + preview FIFO + hapus dengan peringatan replay.
+- [x] UI Split/reverse split + preview dampak + input harga kompensasi.
+- [x] Migration `011_rpc_phase2.sql`: `rpc_validasi_split`, `rpc_aksi_korporasi_simpan`, `rpc_aksi_korporasi_hapus`, `rpc_input_kompensasi`.
+- [x] UI Rencana Trading: daftar aktif/selesai, form entry/target/stop, kalkulator R/R + lot maks, evaluasi final.
+- [x] UI Dividen tunai/saham: ringkasan YTD, form, edit/hapus dengan replay.
+- [x] Skor Disiplin di Laporan: skor, level, confidence, komponen bobot, saran.
+- [x] Migration `012_rpc_rencana_dividen.sql`: `rpc_rencana_simpan`, `rpc_evaluasi_rencana`, `rpc_dividen_simpan`, `rpc_dividen_hapus`, `rpc_skor_disiplin`, `rpc_win_rate_per_alasan`.
+- [x] Laporan win rate dan avg return per alasan jual.
+- [x] Form transaksi: fee per transaksi, sumber beli, kategori/detail alasan, catatan, tautan ke rencana aktif, estimasi total setelah fee.
+- [x] Form arus dana manual: setoran, penarikan, biaya, bunga, koreksi masuk/keluar + catatan.
+- [x] Migration `013_rpc_impor.sql`: `rpc_impor_transaksi` (validasi semua baris, all-or-nothing saat error hard, lewati duplikat, idempotensi) dan `rpc_impor_batalkan` (hapus transaksi batch + replay + status `dibatalkan`) + grant.
+- [x] UI Impor CSV/Excel: wizard upload/template → preset broker + mapping + preview → validasi lokal + ringkasan → hasil, batalkan batch, dan riwayat batch. Template CSV + sanitasi formula injection, maks 5 MB / 500 baris, Excel via SheetJS dinamis, PDF/paste belum.
+- [x] Migration `014_rpc_reminder_notifikasi.sql`: `rpc_transaksi_simpan` 15 arg + `p_is_aturan`, `rpc_pelajaran_saat_jual`, `fn_reminder` internal (7 trigger, maks 3/hari, dedupe + dismiss-aware, flag `calendar_estimated`), `rpc_reminder_cerdas`, grant kolom `notifikasi.dibaca`.
+- [x] UI Watchlist: daftar/tambah/ubah/hapus saham pantau + target beli + catatan + urutan, tombol “Buat rencana” dengan prefill kode & target ke form rencana.
+- [x] UI Notifikasi in-app: bell + badge unread di header mobile/desktop, panel daftar notifikasi, tandai dibaca/semua, hapus; blok Reminder di Dashboard (maks 3, dismissable, peringatan kalender belum terverifikasi).
+- [x] Form transaksi: checkbox “Jadikan aturan/pelajaran” (`p_is_aturan`, catatan min 3 karakter), penanda Aturan di daftar, dan panel pengingat `rpc_pelajaran_saat_jual` saat memilih tipe jual (tidak memblokir).
+- [x] Migration `015_rpc_restore.sql`: `fn_restore_json(p_data, p_user)` + `fn_restore_snapshot_batch` (hanya `service_role`), audit trigger menghormati `app.restore`; dipakai `scripts/restore.mjs`.
+- [x] Migration `016_rpc_pesan_error.sql`: pesan error detail `v_msg` untuk `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` tanpa mengedit `008_rpc_phase1.sql` yang sudah diterapkan.
+- [x] PWA offline shell + manifest/ikon + banner offline, header keamanan/CSP (`vercel.json`), logout otomatis idle ±30 menit; E2E Playwright mock Supabase + CI GitHub Actions.
+- [ ] Cloud deploy, cron, monitoring.
 
 ## 3. Keputusan yang mengikat
 
@@ -75,7 +93,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 |---|---|---|
 | Docker/Supabase CLI belum ada | Verifikasi Supabase lokal tertunda | Lanjut PGlite untuk SQL; pasang Docker sebelum uji RLS dengan role `authenticated`. |
 | Godaan menghitung FIFO di frontend | Angka ganda/tidak konsisten | Gate B; UI hanya format. |
-| Migration tambalan | Schema divergen | Perbarui 001–010, bukan file fix baru. |
+| Migration tambalan | Schema divergen | Migration yang sudah diterapkan jangan diedit; buat migration baru yang additive (mis. 012). |
 | Replay mahal saat data besar | Dashboard lambat | Snapshot + index; ukur sebelum optimasi. |
 | Test dijalankan sebagai `postgres` | Grant/RLS tidak teruji | Test dengan role `authenticated`/`anon`. |
 
@@ -83,9 +101,10 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 
 - Spesifikasi v3.3 lengkap dengan §18.
 - ADR 001–005 tersedia.
-- Git repo aktif; migration 001–010 selesai dan lulus suite PGlite.
+- Git repo aktif; migration 001–010 selesai dan lulus suite PGlite. Migration 011 (split/kompensasi) dan 012 (rencana/dividen/skor) lulus uji PGlite dan sudah diterapkan ke Supabase Cloud. Migration 013 (impor/batal batch), 014 (reminder/notifikasi/pelajaran/aturan), 015 (restore), dan 016 (pesan error RPC) lulus uji PGlite dan menunggu diterapkan ke cloud.
 - RPC Phase 1 lengkap: mutasi transaksi/transfer, baca dashboard/portofolio/TWR/perbandingan/realized, validasi, rekonsiliasi, export JSON.
-- RLS/grant diuji dengan role `authenticated` dan `anon` di PGlite; 4 negative ownership test tetap gagal sesuai harapan.
-- Seed 10 saham + kalender fallback 2026; benchmark IHSG belum diisi data resmi.
-- Belum ada kode aplikasi (Vite/frontend).
-- Langkah berikutnya: pasang Docker/Supabase CLI, ulangi T44/T49 dan restore T51 di Supabase lokal, lalu scaffold UI Fase 1. Jangan menghitung finansial di TypeScript.
+- RPC Phase 2: validasi split, simpan/hapus aksi korporasi, input kompensasi (realized + kas idempoten), rencana/evaluasi, dividen tunai/saham, skor disiplin, impor/batal batch, pelajaran saat jual, reminder cerdas lulus uji PGlite.
+- RLS/grant diuji dengan role `authenticated` dan `anon` di PGlite; 4 negative ownership test tetap gagal sesuai harapan. Kolom `notifikasi` hanya `dibaca` yang boleh di-update user; `fn_reminder` internal tidak dapat dipanggil `authenticated`/`anon`.
+- Seed 10 saham + kalender fallback 2026; benchmark IHSG belum diisi data resmi. Flag `calendar_estimated=true` muncul selama kalender belum terverifikasi resmi.
+- Frontend scaffold aktif (Vite+React+TS+Tailwind). Halaman: Dashboard (aset, kartu ringkasan, posisi teratas/terbawah, blok Reminder, warning harga fallback), Transaksi (RPC + aturan/pelajaran + pengingat saat jual), Portofolio (read), Laporan + Skor Disiplin, Transfer, Aksi Korporasi, Rencana, Watchlist, Dividen, Dana, Impor CSV/Excel, Pengaturan (broker+backup JSON), Auth, Onboarding placeholder. Header mobile/desktop memiliki bell notifikasi + badge unread.
+- Langkah berikutnya: terapkan `013_rpc_impor.sql`–`016_rpc_pesan_error.sql` di Supabase SQL Editor (001–012 sudah di cloud), uji E2E cloud (impor, watchlist, reminder/notifikasi, pelajaran saat jual, restore round-trip), lalu cloud deploy/cron/monitoring. Jangan menghitung finansial di TypeScript.
