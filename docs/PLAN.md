@@ -1,7 +1,7 @@
 # Rencana Kerja — Jurnal Saham IDX Personal Edition
 
 **Versi target:** 3.3
-**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001–010); Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, arus dana manual, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) selesai di UI + RPC 011–014 (teruji PGlite); PWA offline + security headers + idle logout selesai; migration 001–016 sudah diterapkan dan divalidasi di Supabase Cloud; 017–018 (cron + backup service), Sentry scrub, health check, backup script, dan workflow health siap (uji PGlite 33/33 + unit test); eksekusi deploy Vercel/apply 017–018/aktivasi layanan menunggu akses akun pemilik (lihat `docs/DEPLOY.md`)
+**Status:** Fase 0 selesai; Fase 1 inti DB selesai di PGlite (001-010); Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, arus dana manual, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) selesai di UI + RPC 011-014 (teruji PGlite); PWA offline + security headers + idle logout selesai; migration 001-016 sudah diterapkan dan divalidasi di Supabase Cloud; 017-018 (cron + backup service), Sentry scrub, health check, backup script, dan workflow health siap (uji PGlite 35/35 termasuk round-trip T51, 15 uji e2e script ops via mock PostgREST, + unit test); eksekusi deploy Vercel/apply 017-018/aktivasi layanan menunggu akses akun pemilik (lihat `docs/DEPLOY.md`)
 **Tanggal:** 16 Desember 2026
 
 ## 1. Ringkasan
@@ -42,7 +42,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 6. [x] Test SQL: T47, T48 (split/kompensasi) lulus di PGlite.
 7. [x] RPC transaksi/transfer + T52 lulus di PGlite.
 8. [x] Cash ledger, posisi, dashboard read-only, TWR/IHSG, perbandingan broker.
-9. [x] Harga manual, snapshot, export JSON lulus; restore round-trip T51 tervalidasi manual di cloud.
+9. [x] Harga manual, snapshot, export JSON lulus; restore round-trip T51 otomatis di PGlite (`006_restore_roundtrip.sql`) + tervalidasi manual di cloud; script backup/health/restore diuji e2e via mock PostgREST (`opsScripts.test.ts`).
 10. [x] UI: onboarding placeholder, broker/pengaturan, transaksi (RPC), portofolio (read), dana/ledger.
 11. [x] UI laporan dasar (realized + perbandingan broker), transfer (RPC), split/reverse split + kompensasi (RPC 011).
 12. [x] UI Rencana Trading + evaluasi, Dividen tunai/saham, kartu Skor Disiplin di Laporan (RPC 012).
@@ -73,7 +73,7 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 - [x] Migration `015_rpc_restore.sql`: `fn_restore_json(p_data, p_user)` + `fn_restore_snapshot_batch` (hanya `service_role`), audit trigger menghormati `app.restore`; dipakai `scripts/restore.mjs`.
 - [x] Migration `016_rpc_pesan_error.sql`: pesan error detail `v_msg` untuk `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` tanpa mengedit `008_rpc_phase1.sql` yang sudah diterapkan.
 - [x] PWA offline shell + manifest/ikon + banner offline, header keamanan/CSP (`vercel.json`), logout otomatis idle ±30 menit; E2E Playwright mock Supabase + CI GitHub Actions.
-- [x] Kode operasional online: migration `017_cron_jobs.sql` (helper cron + jadwal `pg_cron`), `018_backup_service.sql` (`fn_export_json_service`), `scripts/backup.mjs`, `scripts/check-health.mjs`, integrasi Sentry dengan scrub PII/nominal (`src/lib/monitoring.ts`, `src/lib/sentryScrub.ts`), workflow `.github/workflows/health.yml`, test SQL `005_ops.sql` + unit `sentryScrub.test.ts`, panduan `docs/DEPLOY.md`.
+- [x] Kode operasional online: migration `017_cron_jobs.sql` (helper cron + jadwal `pg_cron`), `018_backup_service.sql` (`fn_export_json_service`), `scripts/backup.mjs`, `scripts/check-health.mjs`, integrasi Sentry dengan scrub PII/nominal (`src/lib/monitoring.ts`, `src/lib/sentryScrub.ts`), workflow `.github/workflows/health.yml`, test SQL `005_ops.sql` + `006_restore_roundtrip.sql` (T51/T51b) + unit `sentryScrub.test.ts`/`opsScripts.test.ts`, panduan `docs/DEPLOY.md`.
 - [ ] Terapkan `017`–`018` ke Supabase Cloud + aktifkan `pg_cron` (butuh akses akun Supabase).
 - [ ] Deploy Vercel + env production (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SENTRY_DSN`) + verifikasi header/PWA (butuh akses akun Vercel).
 - [ ] Aktivasi Sentry project, UptimeRobot (HTTP + heartbeat), Secrets GitHub `health.yml`, dan backup mingguan terjadwal (butuh akun/komputer pemilik).
@@ -110,5 +110,5 @@ Rujukan kanonik: `docs/SPEC.md` v3.3, terutama §18.
 - RLS/grant diuji dengan role `authenticated` dan `anon` di PGlite; 4 negative ownership test tetap gagal sesuai harapan. Kolom `notifikasi` hanya `dibaca` yang boleh di-update user; `fn_reminder` internal tidak dapat dipanggil `authenticated`/`anon`.
 - Seed 10 saham + kalender fallback 2026; benchmark IHSG belum diisi data resmi. Flag `calendar_estimated=true` muncul selama kalender belum terverifikasi resmi.
 - Frontend scaffold aktif (Vite+React+TS+Tailwind). Halaman: Dashboard (aset, kartu ringkasan, posisi teratas/terbawah, blok Reminder, warning harga fallback), Transaksi (RPC + aturan/pelajaran + pengingat saat jual), Portofolio (read), Laporan + Skor Disiplin, Transfer, Aksi Korporasi, Rencana, Watchlist, Dividen, Dana, Impor CSV/Excel, Pengaturan (broker+backup JSON), Auth, Onboarding placeholder. Header mobile/desktop memiliki bell notifikasi + badge unread.
-- Operasional siap pakai: `017_cron_jobs.sql` + `018_backup_service.sql` lulus uji PGlite (33/33 termasuk T53–T57), Sentry scrub teruji unit, `scripts/backup.mjs` + `scripts/check-health.mjs` lolos `node --check`, CI menjalankan `check:scripts` dan akan menjalankan unit/SQL/E2E. Langkah eksekusi akun eksternal ada di `docs/DEPLOY.md`.
+- Operasional siap pakai: `017_cron_jobs.sql` + `018_backup_service.sql` lulus uji PGlite (35/35 termasuk T51/T51b dan T53–T57), Sentry scrub teruji unit, `scripts/backup.mjs` + `scripts/check-health.mjs` + `scripts/restore.mjs` diuji end-to-end via mock PostgREST (15 test, `npm test`) dan lolos `node --check`, CI menjalankan `check:scripts`, unit/SQL/E2E. Langkah eksekusi akun eksternal ada di `docs/DEPLOY.md`.
 - Langkah berikutnya: pemilik menjalankan `docs/DEPLOY.md` (apply 017–018 + aktifkan pg_cron, deploy Vercel + env, Sentry DSN, backup mingguan, Secrets GitHub + UptimeRobot). Jangan menghitung finansial di TypeScript.

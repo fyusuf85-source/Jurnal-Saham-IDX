@@ -26,6 +26,11 @@ Vercel, cron, monitoring (Sentry + UptimeRobot + `sync_log`), dan backup terjadw
 Deployment Vercel dan penerapan migration ke Supabase Cloud membutuhkan login/akses akun
 pemilik; langkah di bawah ini adalah prosedur lengkap yang harus dijalankan sekali.
 
+Pengujian lokal tanpa cloud: `npm test` sudah menjalankan uji end-to-end `backup.mjs`,
+`check-health.mjs`, dan `restore.mjs` terhadap server PostgREST tiruan (`src/test/opsScripts.test.ts`),
+termasuk retensi file, penolakan anon/publishable key, alert webhook, heartbeat, dan validasi
+backup. `npm run test:sql` menjalankan round-trip backup/restore T51 di PGlite.
+
 ---
 
 ## 1. Supabase Cloud

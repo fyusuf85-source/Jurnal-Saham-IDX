@@ -63,15 +63,15 @@ npm run dev
 npm run lint          # ESLint (TypeScript, React hooks, refresh)
 npm run typecheck     # tsc --noEmit
 npm run check:scripts # cek sintaks scripts backup/health/restore
-npm test              # unit test Vitest (format, tanggal, persen, R/R, validasi, scrub Sentry, dll.)
-npm run test:sql      # SQL test suite 33 test (T1–T32 + T53–T57) di PGlite (tanpa Docker/cloud)
+npm test              # unit test Vitest + uji e2e script ops (backup/health/restore vs mock PostgREST)
+npm run test:sql      # SQL test suite 35 test (T1–T32, T51/T51b, T53–T57) di PGlite (tanpa Docker/cloud)
 npm run build         # typecheck + production build
 npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
 ```
 
 - `npm run test:sql` menjalankan `scripts/test-sql.mjs`: membuat database PGlite baru, menerapkan
   seluruh migration `001`–`018` dengan stub `auth`, lalu menjalankan `supabase/tests/001_fifo.sql`–
-  `005_ops.sql` di dalam transaksi yang di-rollback. Exit code 1 jika ada error SQL atau test gagal.
+  `005_ops.sql`–`006_restore_roundtrip.sql` di dalam transaksi yang di-rollback. Exit code 1 jika ada error SQL atau test gagal.
 - `npm run test:e2e` memakai Playwright terhadap Vite dev server (`npm run dev`) dengan backend Supabase tiruan
   (stateful, lewat `page.route`), sehingga tidak membutuhkan kredensial cloud. Alur: login →
   onboarding → transaksi → transfer → dashboard → laporan, logout/login, dan route guard.

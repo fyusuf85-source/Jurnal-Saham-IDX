@@ -46,6 +46,8 @@ tidak ada baris `test_hasil`, atau ada `ok=false`.
 | `supabase/tests/003_split.sql` | T12 reverse split, T19 split + backdated, T25 split pecahan 0,2 lembar |
 | `supabase/tests/004_rls.sql` | T16 anon/user kedua/authenticated/direct-write ditolak/service_role bypass, T32 view anon |
 | `supabase/tests/005_ops.sql` | T53 grant cron/export hanya service_role, T54 cron reminder/snapshot skip hari libur + catat `sync_log`, T55 rekonsiliasi semua profil, T56 retensi log 90 hari, T57 export service_role terisolasi per user + tolak `p_user` null |
+| `supabase/tests/006_restore_roundtrip.sql` | T51 round-trip export → restore user kosong → snapshot batch → verifikasi posisi/kas/modal/snapshot/rekonsiliasi, T51b guard restore (null, tabel wajib hilang, versi salah, target terisi) |
+| `src/test/opsScripts.test.ts` | 15 uji end-to-end `scripts/backup.mjs`, `check-health.mjs`, `restore.mjs` terhadap server PostgREST tiruan (sukses, retensi file, tolak key anon, alert webhook, heartbeat, gagal validasi, verifikasi gagal) |
 
 > Catatan erratum: contoh T1/T3 di `docs/SPEC.md` v3.3 §11.2–11.3 mengalokasikan jual 3 lot
 > sebagai 2 lot batch 1 + 1 lot batch 2 padahal batch 1 masih memiliki 5 lot. Implementasi FIFO
@@ -59,7 +61,7 @@ tidak ada baris `test_hasil`, atau ada `ok=false`.
 2. FK kepemilikan selalu composite `(user_id, ...)`, bukan single-column.
 3. Sumber finansial memakai `on delete restrict`; derived boleh cascade.
 4. Jangan menyalin blok yang ditandai `DEPRECATED v3.3` di spec.
-5. File 001–018 sudah dijalankan pada Postgres 17 (PGlite/WASM) dengan stub `auth.users`: migration bersih, fixture valid, SQL test suite `supabase/tests/001`–`005` lulus 33/33, 4 negative ownership test gagal sesuai harapan. Verifikasi di Supabase lokal tetap menunggu Docker.
+5. File 001-018 sudah dijalankan pada Postgres 17 (PGlite/WASM) dengan stub `auth.users`: migration bersih, fixture valid, SQL test suite `supabase/tests/001`-`006` lulus 35/35, 4 negative ownership test gagal sesuai harapan. Verifikasi di Supabase lokal tetap menunggu Docker.
 6. Replay diuji untuk beli, jual, transfer, dividen saham, split 1:2/1:5, reverse 5:1 (T25/T29), agregasi pecahan lot nol lembar, cash compensation, split lalu jual, idempotensi recompute, dan snapshot harian idempoten.
 7. RPC mutasi diuji untuk validasi input, idempotensi, oversell rollback, update/hapus yang ditolak replay, transfer dua kaki, harga manual, dan rebuild snapshot.
 8. RPC baca diuji untuk dashboard (termasuk filter broker), portofolio, TWR + IHSG forward fill, perbandingan broker, realized P/L, validasi transaksi/transfer, rekonsiliasi, dan export JSON.
@@ -69,7 +71,7 @@ tidak ada baris `test_hasil`, atau ada `ok=false`.
 12. RPC rencana/dividen/skor diuji PGlite: rencana aktif unik per broker+saham+arah, evaluasi final, dividen tunai dari lembar ex-date, dividen saham modal 0, update/hapus memicu replay, idempotensi client request, dan skor dengan normalisasi bobot.
 13. RPC impor diuji PGlite: impor sukses + fee default broker, urutan beli-sebelum-jual di tanggal sama, idempotensi `idempotency_key` (batch lama dikembalikan), error validasi hard all-or-nothing, oversell di-rollback, duplikat exact/external_id/dalam batch dilewati, batal batch menghapus transaksi + replay + idempoten, penolakan batal bila ada batch dependen, isolasi kepemilikan user B, serta grant hanya `authenticated`.
 14. RPC reminder/notifikasi/pelajaran diuji PGlite (77 assertion): overload tunggal `rpc_transaksi_simpan` 15 arg + `p_is_aturan` (validasi catatan minimal 3 karakter, null saat update mempertahankan nilai lama), `rpc_pelajaran_saat_jual` invoker maks 3 terbaru + isolasi user, seluruh 7 trigger `fn_reminder` dengan prioritas/maks 3 per hari/dedupe/dismiss-aware, `rpc_reminder_cerdas` definer, `fn_reminder` tidak dapat dipanggil langsung oleh `authenticated`/`anon`, grant kolom `notifikasi.dibaca` (kolom lain ditolak), RLS `watchlist`/`reminder_dismissed`, serta flag `calendar_estimated` mengikuti verifikasi `hari_bursa`.
-15. Restore/backup diuji PGlite dua database (sumber → export JSON → `fn_restore_json` + `fn_restore_snapshot_batch` target kosong) dan `scripts/restore.mjs` lolos `node --check`. Uji round-trip sebagai `service_role` nyata di Supabase Cloud (T51) sudah dilakukan manual setelah `015_rpc_restore.sql` diterapkan.
+15. Restore/backup diuji PGlite dua database (sumber → export JSON → `fn_restore_json` + `fn_restore_snapshot_batch` target kosong), round-trip T51 otomatis di `006_restore_roundtrip.sql` (ekspor `service_role` → kosongkan sumber → restore user kosong → snapshot → verifikasi posisi/kas/modal/rekonsiliasi), dan `scripts/backup.mjs`/`check-health.mjs`/`restore.mjs` diuji end-to-end terhadap mock PostgREST di `opsScripts.test.ts`. Uji round-trip sebagai `service_role` nyata di Supabase Cloud (T51) sudah dilakukan manual setelah `015_rpc_restore.sql` diterapkan.
 16. Perubahan pesan error detail `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` diletakkan di `016_rpc_pesan_error.sql` agar `008_rpc_phase1.sql` yang sudah diterapkan ke cloud tidak diedit. `rpc_transaksi_simpan` sudah tercakup di `014_rpc_reminder_notifikasi.sql`.
 17. Migration `017_cron_jobs.sql` hanya memberi execute helper cron ke `service_role`; blok jadwal `pg_cron` idempoten berdasarkan nama job dan dilewati dengan `NOTICE` bila ekstensi belum tersedia. Cron reminder/snapshot melewati akhir pekan dan `hari_bursa.is_trading_day=false`, serta mencatat `sync_log`.
 18. Migration `018_backup_service.sql` menambah `fn_export_json_service(p_user)` (security definer, hanya `service_role`) dengan manifest sama seperti `rpc_export_json`; dipakai `scripts/backup.mjs`. `scripts/check-health.mjs` membaca `sync_log` (service-only) dan mendukung `ALERT_WEBHOOK_URL` / `UPTIMEROBOT_HEARTBEAT_URL`.
@@ -81,4 +83,4 @@ supabase start
 supabase db reset
 ```
 
-Test PGlite sudah mencakup role `authenticated` dan `anon` serta helper cron/export service. Untuk Supabase lokal, ulangi T16/T44/T49 dengan role asli setelah Docker/Supabase CLI terpasang, lalu jalankan backup/restore drill (T51) dan health check.
+Test PGlite sudah mencakup role `authenticated` dan `anon`, helper cron/export service, serta round-trip backup/restore T51. Untuk Supabase lokal, ulangi T16/T44/T49 dengan role asli setelah Docker/Supabase CLI terpasang, lalu jalankan backup/restore drill (T51) dan health check terhadap PostgREST nyata.
