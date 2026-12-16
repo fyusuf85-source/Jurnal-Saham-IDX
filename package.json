@@ -13,9 +13,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:sql": "node scripts/test-sql.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "backup": "node scripts/backup.mjs",
+    "health": "node scripts/check-health.mjs",
+    "check:scripts": "node --check scripts/backup.mjs && node --check scripts/check-health.mjs && node --check scripts/restore.mjs"
   },
   "dependencies": {
+    "@sentry/react": "^11.27.0",
     "@supabase/supabase-js": "^2.57.0",
     "@tanstack/react-query": "^5.66.0",
     "class-variance-authority": "^0.7.1",

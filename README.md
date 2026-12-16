@@ -2,7 +2,7 @@
 
 Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dibangun dengan React + TypeScript + Vite + Supabase.
 
-**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, dan logout otomatis idle juga sudah ada. Database memakai Supabase Cloud; seluruh migration `001`–`016` sudah diterapkan dan divalidasi di cloud.
+**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, logout otomatis idle, integrasi monitoring Sentry (scrub PII/nominal), health check `sync_log`, dan script backup terjadwal juga sudah ada. Database memakai Supabase Cloud; migration `001`–`016` sudah diterapkan dan divalidasi di cloud, sedangkan `017`–`018` (cron + backup service) siap diterapkan mengikuti [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Dokumen
 
@@ -10,6 +10,7 @@ Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dib
 |---|---|
 | [`docs/SPEC.md`](docs/SPEC.md) | Spesifikasi kanonik v3.3 — satu sumber kebenaran |
 | [`docs/PLAN.md`](docs/PLAN.md) | Rencana kerja, urutan implementasi, gate |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploy Vercel, cron `pg_cron`, Sentry, UptimeRobot, health check, backup terjadwal |
 | [`docs/RESTORE.md`](docs/RESTORE.md) | Panduan backup, restore (`scripts/restore.mjs`), dan nonaktifkan signup publik |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Riwayat perubahan v3.3 |
 | [`docs/adr/`](docs/adr/) | 5 ADR keputusan P0 |
@@ -30,7 +31,8 @@ Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dib
 - **Fase 1:** Auth email/password + magic link (tanpa register publik), onboarding 3 langkah (nama, sekuritas + fee, modal awal → impor), broker/sekuritas, transaksi beli/jual, FIFO, posisi, transfer antar broker, kas, dashboard, laporan, harga manual, snapshot, backup/restore.
 - **Fase 2:** Laporan realized P/L + Skor Disiplin + win rate per alasan, Transfer saham, Split/reverse split + kompensasi pecahan, Rencana Trading + evaluasi, Dividen tunai/saham, pencatatan arus dana manual, Impor transaksi CSV/Excel (template, preset broker, validasi, batalkan batch), Watchlist + tombol “Buat rencana”, Reminder Cerdas (7 trigger, maks 3/hari, dismiss-aware) + blok reminder di Dashboard, Notifikasi in-app (bell + badge unread), penanda transaksi aturan/pelajaran (`p_is_aturan`), serta pengingat catatan lama saat menjual (`rpc_pelajaran_saat_jual`).
 - **PWA & keamanan:** service worker hanya cache app shell + aset statis same-origin (response API/data finansial tidak pernah di-cache), manifest + ikon, banner offline, header keamanan/CSP di `vercel.json`, logout otomatis setelah idle ±30 menit.
-- **Backup:** export JSON lengkap + CSV per tabel (sanitasi formula injection), tanggal backup terakhir, panduan restore di aplikasi dan [`docs/RESTORE.md`](docs/RESTORE.md), restore CLI `scripts/restore.mjs`.
+- **Backup:** export JSON lengkap + CSV per tabel (sanitasi formula injection), tanggal backup terakhir, panduan restore di aplikasi dan [`docs/RESTORE.md`](docs/RESTORE.md), restore CLI `scripts/restore.mjs`, serta backup service `fn_export_json_service` + `scripts/backup.mjs` untuk jadwal mingguan.
+- **Operasional online:** cron `pg_cron` (`017_cron_jobs.sql`) untuk reminder in-app, snapshot harian, rekonsiliasi, retensi log; Sentry dengan `beforeSend`/`beforeBreadcrumb` yang menyamarkan email/token/nominal; health check `sync_log` + webhook alert + heartbeat; workflow GitHub Actions `health.yml`; panduan lengkap di [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Prasyarat
 
@@ -45,7 +47,9 @@ npm install
 # isi .env.local:
 # VITE_SUPABASE_URL=...
 # VITE_SUPABASE_ANON_KEY=...   (jangan pernah memakai service_role di client)
-# jalankan migration 001-016 berurutan di Supabase SQL Editor
+# opsional VITE_SENTRY_DSN=...
+# project baru: jalankan migration 001-018 berurutan di Supabase SQL Editor
+# project cloud yang sudah berjalan: terapkan 017-018 dan aktifkan pg_cron (lihat docs/DEPLOY.md)
 npm run dev
 ```
 
@@ -58,21 +62,25 @@ npm run dev
 ```bash
 npm run lint          # ESLint (TypeScript, React hooks, refresh)
 npm run typecheck     # tsc --noEmit
-npm test              # unit test Vitest (format, tanggal, persen, R/R, validasi, dll.)
-npm run test:sql      # SQL test suite T1–T32 di PGlite (tanpa Docker/cloud)
+npm run check:scripts # cek sintaks scripts backup/health/restore
+npm test              # unit test Vitest (format, tanggal, persen, R/R, validasi, scrub Sentry, dll.)
+npm run test:sql      # SQL test suite 33 test (T1–T32 + T53–T57) di PGlite (tanpa Docker/cloud)
 npm run build         # typecheck + production build
 npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
 ```
 
 - `npm run test:sql` menjalankan `scripts/test-sql.mjs`: membuat database PGlite baru, menerapkan
-  seluruh migration `001`–`016` dengan stub `auth`, lalu menjalankan `supabase/tests/001_fifo.sql`–
-  `004_rls.sql` di dalam transaksi yang di-rollback. Exit code 1 jika ada error SQL atau test gagal.
+  seluruh migration `001`–`018` dengan stub `auth`, lalu menjalankan `supabase/tests/001_fifo.sql`–
+  `005_ops.sql` di dalam transaksi yang di-rollback. Exit code 1 jika ada error SQL atau test gagal.
 - `npm run test:e2e` memakai Playwright terhadap Vite dev server (`npm run dev`) dengan backend Supabase tiruan
   (stateful, lewat `page.route`), sehingga tidak membutuhkan kredensial cloud. Alur: login →
   onboarding → transaksi → transfer → dashboard → laporan, logout/login, dan route guard.
-- CI (`.github/workflows/ci.yml`) menjalankan lint, typecheck, unit test, build, SQL test, dan E2E.
+- CI (`.github/workflows/ci.yml`) menjalankan lint, typecheck, cek sintaks script, build, unit test,
+  SQL test, dan E2E.
 - Uji manual cloud (impor, watchlist, reminder/notifikasi, restore round-trip) sudah divalidasi setelah
   migration `013`–`016` diterapkan ke Supabase Cloud.
+- Operasional online (Vercel, `017`/`018`, `pg_cron`, Sentry, UptimeRobot, health check, backup
+  mingguan) dijelaskan langkah demi langkah di [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Backup & restore
 
@@ -81,8 +89,12 @@ npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
 - Restore ke project kosong memakai `scripts/restore.mjs` (memanggil `fn_restore_json` sebagai
   `service_role` dari komputer sendiri). Script memvalidasi backup, me-remap `user_id`, merebuild
   derived + snapshot, dan memverifikasi jumlah baris, posisi, modal, realized, dan kas.
+- Backup terjadwal memakai `scripts/backup.mjs` (`fn_export_json_service`, migration `018`) dan
+  dapat dijadwalkan mingguan; lihat [`docs/DEPLOY.md`](docs/DEPLOY.md) §5.
+- Monitoring: `scripts/check-health.mjs` memeriksa `sync_log` dan mengirim alert webhook/heartbeat;
+  Sentry frontend aktif hanya bila `VITE_SENTRY_DSN` diisi dan membersihkan PII/nominal sebelum kirim.
 - **Jangan** menaruh `SUPABASE_SERVICE_ROLE_KEY` di `.env.local` yang terpakai frontend atau
-  meng-commit-nya ke repo.
+  meng-commit-nya ke repo. Repo GitHub publik: jangan pernah mengunggah backup atau rahasia.
 
 ## Aturan kontribusi
 

@@ -10,6 +10,9 @@ Dokumen ini menjelaskan cara:
 4. memverifikasi hasil restore, dan
 5. menjaga rahasia (service key, token, email) tetap aman.
 
+Backup terjadwal memakai `scripts/backup.mjs` (`fn_export_json_service`, migration `018`);
+panduan menjadwalkan + monitoring online ada di [`docs/DEPLOY.md`](DEPLOY.md).
+
 Versi ringkas panduan ini juga tersedia di aplikasi: **Pengaturan → Panduan Restore**.
 
 ---
@@ -60,10 +63,24 @@ dimatikan agar tidak ada yang bisa membuat akun lewat API.
    Pengaturan. Ini hanya pengingat lokal, bukan pengganti kebiasaan menyimpan file.
 4. Isi backup: data sumber milik user (`profiles`, `sekuritas`, `import_batches`, `rencana_trading`,
    `transaksi`, `arus_dana`, `dividen`, `aksi_korporasi`, `aksi_korporasi_kompensasi`,
-   `transfer_saham`, `watchlist`, `harga_manual`, `notifikasi`, `reminder_dismissed`, `log_perubahan`,
-   `sync_log`) dan master yang diperlukan (`saham`, `harga_harian`, `benchmark_ihsg`, `hari_bursa`).
+   `transfer_saham`, `watchlist`, `harga_manual`, `notifikasi`, `reminder_dismissed`, `log_perubahan`)
+   dan master yang diperlukan (`saham`, `harga_harian`, `benchmark_ihsg`, `hari_bursa`).
    Tabel turunan (`posisi_lots`, alokasi, `posisi_saham`, `snapshot_portofolio`, dll.) tidak
-   disertakan karena dibangun ulang dari replay saat restore.
+   disertakan karena dibangun ulang dari replay saat restore. Tabel diagnostik service-only
+   (`sync_log`) tidak disertakan pada export aplikasi (opsional saat restore bila ada di backup lain).
+
+### 2.1.1 Backup terjadwal `scripts/backup.mjs`
+
+Untuk backup otomatis/mingguan (mis. Task Scheduler Windows atau cron), gunakan:
+
+```powershell
+node --env-file=.env.backup scripts/backup.mjs
+```
+
+Script memanggil `fn_export_json_service` (migration `018`) sebagai `service_role`, menulis
+`jurnal-saham-backup-YYYY-MM-DD.json` ke `BACKUP_DIR`, menyimpan `BACKUP_KEEP` file terbaru,
+mencatat ringkasan ke `sync_log`, dan menolak anon/publishable key. Jangan pernah menaruh
+`.env.backup` atau folder `backups/` di repo/GitHub publik. Detail di [`DEPLOY.md`](DEPLOY.md) §5.
 
 ### 2.2 Export CSV per tabel (pelengkap)
 
@@ -77,6 +94,7 @@ penuh tetap memakai JSON.
 | Jenis | Frekuensi |
 |---|---|
 | Export JSON | Mingguan dan sebelum setiap migrasi besar / perubahan schema |
+| Backup terjadwal `scripts/backup.mjs` | Mingguan (otomatis, lihat `DEPLOY.md` §5) |
 | Export CSV per tabel | Bulanan |
 | Backup database tambahan (`pg_dump` / backup Supabase) | Sesuai paket yang dipakai |
 | Uji restore ke project kosong (T51) | Minimal sekali, lalu ulangi berkala |
@@ -98,8 +116,10 @@ Restore penuh dilakukan lewat `scripts/restore.mjs`, yang memanggil RPC `fn_rest
 - Backup JSON terbaru yang valid (`schema_version: "3.3"`).
 - Project Supabase baru (kosong) untuk tujuan restore.
 - Semua migration `supabase/migrations/001_extensions.sql` sampai
-  `016_rpc_pesan_error.sql` sudah diterapkan **berurutan** di SQL Editor (atau lewat Supabase CLI
+  `018_backup_service.sql` sudah diterapkan **berurutan** di SQL Editor (atau lewat Supabase CLI
   jika tersedia). Folder migration adalah sumber kebenaran; jangan melewati salah satu file.
+  (Jika `pg_cron` belum tersedia, `017_cron_jobs.sql` tetap berhasil dan hanya melewati blok
+  jadwal dengan `NOTICE`; aktifkan `pg_cron` lalu jalankan ulang sesuai `DEPLOY.md`.)
 - Satu user auth dibuat di project baru (email sebaiknya sama). Salin **UUID** user dari
   Authentication → Users.
 - Node.js 20+ dan dependensi proyek sudah terpasang (`npm install`).
@@ -108,7 +128,7 @@ Restore penuh dilakukan lewat `scripts/restore.mjs`, yang memanggil RPC `fn_rest
 
 1. **Amankan data lama.** Jika project lama masih bisa diakses, unduh backup JSON terbaru lewat
    Pengaturan → Backup. Simpan file `jurnal-saham-backup-YYYY-MM-DD.json` di tempat aman.
-2. **Siapkan project baru.** Buat project Supabase, lalu jalankan seluruh migration `001`–`016`
+2. **Siapkan project baru.** Buat project Supabase, lalu jalankan seluruh migration `001`–`018`
    secara berurutan.
 3. **Buat user auth.** Authentication → Users → Add user. Profil awal dibuat oleh trigger; jangan
    membuat profil dari client.
@@ -177,6 +197,9 @@ Untuk membuktikan backup benar-benar dapat dipulihkan, lakukan drill berkala:
 - `scripts/restore.mjs` membaca `SUPABASE_URL`/`VITE_SUPABASE_URL` dan
   `SUPABASE_SERVICE_ROLE_KEY`, memvalidasi struktur backup sebelum menulis apa pun, dan memakai
   Supabase JS client dengan `persistSession: false` (token tidak disimpan di disk).
+- `scripts/backup.mjs` memakai `fn_export_json_service(p_user)` (migration `018`) dengan
+  `persistSession: false`; hanya tersedia untuk `service_role` dan menolak key anon/publishable.
+  Tanpa `--user`/`BACKUP_USER_ID`, script hanya otomatis memilih user bila project tepat punya satu profil.
 - `fn_restore_json` dan `fn_restore_snapshot_batch` hanya dapat dieksekusi `service_role`
   (`revoke ... from public, anon, authenticated`), tidak pernah dari browser.
 - Restore memakai satu transaksi di database: jika ada error, seluruh perubahan di-rollback.

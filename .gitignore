@@ -34,6 +34,9 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-error.log*
 
+# Backup lokal (berisi data finansial pribadi)
+backups/
+
 # Test / coverage
 coverage/
 .nyc_output/

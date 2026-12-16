@@ -87,7 +87,7 @@ export function PanduanRestorePage() {
           </Langkah>
           <Langkah nomor={2} judul="Siapkan project Supabase kosong dan jalankan migration">
             <p>
-              Buat project baru, lalu jalankan seluruh migration <code>001</code>–<code>015</code> dari
+              Buat project baru, lalu jalankan seluruh migration <code>001</code>-<code>018</code> dari
               folder <code>supabase/migrations/</code> secara berurutan di SQL Editor (atau Supabase CLI).
             </p>
           </Langkah>
