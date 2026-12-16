@@ -241,7 +241,7 @@ Jalankan sekali secara manual setelah migration `017` aktif dan backup pertama s
    ALERT_WEBHOOK_URL=
    ```
 
-3. Uji sekali (Node 20.6+ mendukung `--env-file`):
+3. Uji sekali (Node 22+ mendukung `--env-file`):
 
    ```powershell
    node --env-file=.env.backup scripts/backup.mjs

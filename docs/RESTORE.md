@@ -122,7 +122,7 @@ Restore penuh dilakukan lewat `scripts/restore.mjs`, yang memanggil RPC `fn_rest
   jadwal dengan `NOTICE`; aktifkan `pg_cron` lalu jalankan ulang sesuai `DEPLOY.md`.)
 - Satu user auth dibuat di project baru (email sebaiknya sama). Salin **UUID** user dari
   Authentication → Users.
-- Node.js 20+ dan dependensi proyek sudah terpasang (`npm install`).
+- Node.js 22+ dan dependensi proyek sudah terpasang (`npm install`).
 
 ### 3.2 Langkah restore
 

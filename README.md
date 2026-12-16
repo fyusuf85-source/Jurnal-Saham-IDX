@@ -36,7 +36,7 @@ Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dib
 
 ## Prasyarat
 
-- Node.js 20+ dan npm.
+- Node.js 22+ dan npm.
 - Proyek Supabase (Cloud atau lokal via Docker + Supabase CLI).
 - Git.
 
