@@ -1,0 +1,12 @@
+export { TransaksiPage } from '@/pages/transaksi/TransaksiPage';
+export { PortofolioPage } from '@/pages/portofolio/PortofolioPage';
+export { TransferPage } from '@/pages/transfer/TransferPage';
+export { LaporanPage } from '@/pages/laporan/LaporanPage';
+export { DanaPage } from '@/pages/dana/DanaPage';
+export { AksiKorporasiPage } from '@/pages/aksi-korporasi/AksiKorporasiPage';
+export { RencanaPage } from '@/pages/rencana/RencanaPage';
+export { DividenPage } from '@/pages/dividen/DividenPage';
+export { PengaturanPage } from '@/pages/pengaturan/PengaturanPage';
+export { ImporPage } from '@/pages/impor/ImporPage';
+export { WatchlistPage } from '@/pages/watchlist/WatchlistPage';
+export { NotFoundPage } from '@/pages/placeholder';
