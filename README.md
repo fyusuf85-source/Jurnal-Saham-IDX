@@ -2,7 +2,7 @@
 
 Jurnal trading saham Indonesia (IDX) untuk satu pengguna. Multi-broker, PWA, dibangun dengan React + TypeScript + Vite + Supabase.
 
-**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, logout otomatis idle, integrasi monitoring Sentry (scrub PII/nominal), health check `sync_log`, dan script backup terjadwal juga sudah ada. Database memakai Supabase Cloud; migration `001`-`018` (termasuk cron & backup service) sudah terpasang di cloud (jadwal `pg_cron` perlu diverifikasi di SQL Editor), sedangkan `019_service_role_grants.sql` (grant eksplisit `service_role`) siap diterapkan mengikuti [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**Status:** Fase 1 (inti) dan Fase 2 (Laporan, Transfer, Split/Kompensasi, Rencana, Dividen, Skor Disiplin, Impor CSV/Excel, Watchlist, Reminder Cerdas, Notifikasi) sudah diimplementasikan. Auth/onboarding, PWA/offline shell + header keamanan, logout otomatis idle, integrasi monitoring Sentry (scrub PII/nominal), health check `sync_log`, dan script backup terjadwal juga sudah ada. Database memakai Supabase Cloud; migration `001`-`019` sudah terpasang di cloud (termasuk cron & grant `service_role`), backup mingguan + health check sudah terverifikasi; deployment Vercel sudah live tetapi env Supabase/Sentry belum diisi. Lihat [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Dokumen
 
@@ -49,7 +49,7 @@ npm install
 # VITE_SUPABASE_ANON_KEY=...   (jangan pernah memakai service_role di client)
 # opsional VITE_SENTRY_DSN=...
 # project baru: jalankan migration 001-019 berurutan di Supabase SQL Editor
-# project cloud yang sudah berjalan: terapkan 019 dan pastikan pg_cron + jadwal aktif (lihat docs/DEPLOY.md)
+# project cloud yang sudah berjalan: pastikan 019 + pg_cron aktif (lihat docs/DEPLOY.md)
 npm run dev
 ```
 
@@ -79,7 +79,7 @@ npm run test:e2e      # Playwright E2E dengan mock Supabase (tanpa cloud)
   SQL test, dan E2E.
 - Uji manual cloud (impor, watchlist, reminder/notifikasi, restore round-trip) sudah divalidasi setelah
   migration `013`–`016` diterapkan ke Supabase Cloud.
-- Operasional online (Vercel + env, `019`/`pg_cron`, Sentry, UptimeRobot, health check, backup
+- Operasional online (Vercel + env, `pg_cron`, Sentry, UptimeRobot, health check, backup
   mingguan) dijelaskan langkah demi langkah di [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Backup & restore

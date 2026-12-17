@@ -22,13 +22,11 @@ Urutan dan isi mengikuti `docs/SPEC.md` v3.3 §18.13.2.
 | `016_rpc_pesan_error.sql` | selesai | `rpc_transaksi_hapus`, `rpc_transfer_simpan`, `rpc_transfer_hapus` dengan pesan error detail (`v_msg`), signature tetap |
 | `017_cron_jobs.sql` | sudah diterapkan | Helper cron `fn_cron_reminder`, `fn_cron_snapshot`, `fn_cron_rekonsiliasi`, `fn_cron_bersih_log` (khusus `service_role`) + jadwal `pg_cron` idempoten (UTC; reminder, snapshot, rekonsiliasi, retensi log 90 hari) |
 | `018_backup_service.sql` | sudah diterapkan | `fn_export_json_service(p_user)` untuk backup terjadwal `service_role` lewat `scripts/backup.mjs` |
-| `019_service_role_grants.sql` | siap diterapkan | Grant eksplisit `service_role` (schema/tabel/sequence/function + default privileges); anon/authenticated tidak berubah |
+| `019_service_role_grants.sql` | sudah diterapkan | Grant eksplisit `service_role` (schema/tabel/sequence/function + default privileges); anon/authenticated tidak berubah; terverifikasi akses tabel 200 di cloud |
 
-Status cloud: `001`–`018` sudah terpasang di Supabase Cloud (RPC cron/export merespons; jadwal
-`cron.job` perlu diverifikasi di SQL Editor). `019_service_role_grants.sql` lulus uji PGlite dan
-siap diterapkan lewat SQL Editor karena project cloud tidak memberi default privilege
-`service_role` (akses tabel `sync_log`/`profiles` ditolak `42501` sampai `019` dijalankan); lihat
-[`docs/DEPLOY.md`](../docs/DEPLOY.md) §1.
+Status cloud: `001`–`019` sudah terpasang di Supabase Cloud. `019` terbukti memberi akses tabel
+`service_role` (backup + health check sukses); jadwal `pg_cron` aktif (rekonsiliasi/retensi log
+tercatat di `sync_log`). Lihat [`docs/DEPLOY.md`](../docs/DEPLOY.md) §1.
 
 ## Test SQL
 

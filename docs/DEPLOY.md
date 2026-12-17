@@ -15,15 +15,15 @@ Vercel, cron, monitoring (Sentry + UptimeRobot + `sync_log`), dan backup terjadw
 | Komponen | Status di repo | Yang perlu dilakukan pemilik akun |
 |---|---|---|
 | Migration `001`–`018` | Sudah terpasang di Supabase Cloud | Verifikasi `cron.job` di SQL Editor |
-| Migration `019_service_role_grants.sql` | Siap (grant eksplisit `service_role`) | Terapkan di SQL Editor (wajib agar backup/health check bisa mengakses tabel) |
+| Migration `019_service_role_grants.sql` | Sudah diterapkan (akses `service_role` 200) | — |
 | Frontend + PWA + header keamanan | Live di Vercel; header lengkap, env Supabase belum terisi | Isi env Production (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) lalu redeploy |
 | Sentry (scrub PII/nominal) | Siap (`src/lib/monitoring.ts`, `src/lib/sentryScrub.ts`) | Buat project Sentry, isi `VITE_SENTRY_DSN`, redeploy |
 | Cron reminder/snapshot/rekonsiliasi/retensi | Migration `017` terpasang; jadwal `pg_cron` perlu diverifikasi | Jalankan query `cron.job`; aktifkan `pg_cron` + ulangi `017` bila kosong |
-| Backup terjadwal | Backup manual pertama tersimpan di `D:\Backup\JurnalSaham`; `sync_log` menunggu `019` | Terapkan `019`, ulangi backup, pastikan task mingguan aktif |
-| Health check + alert | Workflow aktif tetapi belum pernah jalan; Secrets belum diisi | Isi Secrets GitHub / webhook / UptimeRobot |
+| Backup terjadwal | Backup + `sync_log` sukses; task mingguan `JurnalSahamBackup` aktif (Minggu 09:00) | Pantau file & retensi berkala |
+| Health check + alert | Health check lokal hijau; workflow aktif tetapi belum pernah jalan (Secrets belum diisi) | Isi Secrets GitHub / webhook / UptimeRobot |
 
-Penerapan migration `019`, pengisian env Vercel, Secrets GitHub, dan layanan monitoring
-membutuhkan akses akun pemilik; langkah di bawah ini adalah prosedur lengkapnya.
+Pengisian env Vercel, Secrets GitHub, dan layanan monitoring membutuhkan akses akun pemilik;
+langkah di bawah ini adalah prosedur lengkapnya.
 
 Pengujian lokal tanpa cloud: `npm test` sudah menjalankan uji end-to-end `backup.mjs`,
 `check-health.mjs`, dan `restore.mjs` terhadap server PostgREST tiruan (`src/test/opsScripts.test.ts`),
@@ -36,8 +36,8 @@ backup. `npm run test:sql` menjalankan round-trip backup/restore T51 di PGlite.
 
 ### 1.1 Terapkan migration `019` (dan pastikan `017`–`018` + `pg_cron`)
 
-Jangan mengubah migration `001`–`018` yang sudah terpasang. Project cloud saat ini sudah memuat
-`001`–`018`; yang wajib diterapkan adalah migration additive `019_service_role_grants.sql`.
+Jangan mengubah migration `001`–`019` yang sudah terpasang. Project cloud saat ini sudah memuat
+`001`–`019`; langkah di bawah dipakai untuk project baru atau bila salah satu grant belum ada.
 
 1. Buka **Supabase Dashboard → Database → Extensions**, aktifkan **`pg_cron`** (jika belum).
    Ekstensi ini gratis dan tersedia di paket Free.
@@ -302,7 +302,8 @@ Jalankan sekali secara manual setelah migration `019` diterapkan dan backup pert
 
 ## 6. Checklist rilis online
 
-- [ ] Migration `001`–`019` terpasang (termasuk `019` grant `service_role`); `pg_cron` aktif; 4 job tampil di `cron.job`.
+- [x] Migration `001`–`019` terpasang; `019` grant `service_role` terverifikasi; `pg_cron` aktif (rekonsiliasi & retensi log tercatat, reminder/snapshot diuji manual).
+- [ ] Verifikasi 4 job tampil di `cron.job` lewat SQL Editor.
 - [ ] `sync_log` menunjukkan reminder/snapshot/rekonsiliasi sukses 3 hari berturut-turut.
 - [ ] Vercel production aktif dengan HTTPS; env hanya URL + anon key (+ Sentry DSN).
 - [ ] Header CSP/HSTS/X-Frame/X-Content-Type/Referrer/Permissions terverifikasi.
