@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Download } from 'lucide-react';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 import {
   Bar,
   BarChart,
@@ -120,6 +122,67 @@ export function LaporanPage() {
       nilai: Number(row.total_realized_gabungan),
     }));
 
+  function unduhPdf() {
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const namaFile = `laporan-realized-${periode.mulai}-sampai-${periode.sampai}.pdf`;
+
+    doc.setFontSize(16);
+    doc.text('Laporan Realized P/L', 14, 18);
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text(
+      `Periode ${periode.mulai} s.d. ${periode.sampai} · Dibuat ${new Date().toLocaleString('id-ID')}`,
+      14,
+      26,
+    );
+
+    const ringkasan = [
+      ['Realized Jual', formatRupiah(totals.realized, { signed: true })],
+      ['Korporasi', formatRupiah(totals.korporasi, { signed: true })],
+      ['Total Gabungan', formatRupiah(totals.gabungan, { signed: true })],
+      ['Trade', `${formatAngka(totals.trade)} (${formatAngka(totals.win)} win / ${formatAngka(totals.loss)} loss)`],
+      ['Win Rate', winRate === null ? '—' : formatPersen(winRate)],
+      ['Avg Holding', avgHolding === null ? '—' : `${formatAngka(avgHolding, 1)} hari`],
+    ];
+
+    (doc as unknown as { autoTable: (o: Record<string, unknown>) => void }).autoTable({
+      startY: 32,
+      head: [['Metrik', 'Nilai']],
+      body: ringkasan,
+      theme: 'grid',
+      headStyles: { fillColor: [37, 99, 235] },
+      margin: { left: 14, right: 14 },
+    });
+
+    const y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+    doc.setFontSize(12);
+    doc.setTextColor(0);
+    doc.text('Realized per Saham (10 terbesar)', 14, y + 10);
+
+    const tabelSaham = [...rows]
+      .sort((a, b) => Number(b.total_realized_gabungan) - Number(a.total_realized_gabungan))
+      .slice(0, 10)
+      .map((row) => [
+        row.kode_saham,
+        formatAngka(row.jumlah_trade),
+        formatAngka(row.total_lembar),
+        `${formatAngka(row.win_count)} / ${formatAngka(row.loss_count)}`,
+        formatRupiah(row.total_realized, { signed: true }),
+        formatRupiah(row.total_realized_gabungan, { signed: true }),
+      ]);
+
+    (doc as unknown as { autoTable: (o: Record<string, unknown>) => void }).autoTable({
+      startY: y + 14,
+      head: [['Saham', 'Trade', 'Lembar', 'Win/Loss', 'Realized Jual', 'Gabungan']],
+      body: tabelSaham,
+      theme: 'striped',
+      headStyles: { fillColor: [37, 99, 235] },
+      margin: { left: 14, right: 14 },
+    });
+
+    doc.save(namaFile);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -129,23 +192,34 @@ export function LaporanPage() {
             Realized P/L jual dan kompensasi aksi korporasi per periode.
           </p>
         </div>
-        <label className="block w-full sm:w-52">
-          <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Broker
-          </span>
-          <select
-            value={sekuritasId ?? ''}
-            onChange={(e) => setSekuritasId(e.target.value || null)}
-            className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-1 focus:ring-ring"
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block w-full sm:w-52">
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Broker
+            </span>
+            <select
+              value={sekuritasId ?? ''}
+              onChange={(e) => setSekuritasId(e.target.value || null)}
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-1 focus:ring-ring"
+            >
+              <option value="">Semua Broker</option>
+              {brokersQ.data?.map((broker) => (
+                <option key={broker.id} value={broker.id}>
+                  {broker.nama}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={unduhPdf}
+            disabled={rows.length === 0}
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            <option value="">Semua Broker</option>
-            {brokersQ.data?.map((broker) => (
-              <option key={broker.id} value={broker.id}>
-                {broker.nama}
-              </option>
-            ))}
-          </select>
-        </label>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Unduh PDF
+          </button>
+        </div>
       </div>
 
       <div className="rounded-lg border bg-card p-4 shadow-sm">

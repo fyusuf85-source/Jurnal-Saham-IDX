@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Download, Plus, Save, Trash2 } from 'lucide-react';
+import { BookOpen, Download, Moon, Plus, Save, Sun, Trash2 } from 'lucide-react';
+import { useTheme } from '@/app/contexts';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/app/contexts';
 import { api } from '@/lib/api';
@@ -26,6 +27,7 @@ function downloadJson(name: string, data: unknown) {
 
 export function PengaturanPage() {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   const qc = useQueryClient();
   const [nama, setNama] = useState<string | null>(null);
   const [newBroker, setNewBroker] = useState({ nama: '', fee_beli: '0.15', fee_jual: '0.25' });
@@ -193,11 +195,23 @@ export function PengaturanPage() {
 
   const profileName = nama ?? profileQ.data?.nama ?? '';
 
+  const TEMA_LABEL: Record<Exclude<typeof theme, undefined>, string> = {
+    light: 'Terang',
+    dark: 'Gelap',
+    system: 'Ikuti Sistem',
+  };
+
+  const TEMA_ICON: Record<Exclude<typeof theme, undefined>, JSX.Element> = {
+    light: <Moon className="h-4 w-4" aria-hidden="true" />,
+    dark: <Sun className="h-4 w-4" aria-hidden="true" />,
+    system: <svg className="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9-9-4.03-9-9 4.03-9 9-9z" fill="currentColor"/></svg>,
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Pengaturan</h1>
-        <p className="text-sm text-muted-foreground">Profil, broker/sekuritas, fee default, dan backup data.</p>
+        <p className="text-sm text-muted-foreground">Profil, broker/sekuritas, fee default, tema, dan backup data.</p>
       </div>
 
       {msg ? (
@@ -210,6 +224,25 @@ export function PengaturanPage() {
           {err}
         </p>
       ) : null}
+
+      <section className="rounded-lg border bg-card p-5 shadow-card">
+        <h2 className="text-base font-semibold">Tema Tampilan</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Pilih warna tampilan aplikasi.</p>
+        <div className="mt-4 flex gap-2">
+          {(['light', 'dark', 'system'] as const).map((tema) => (
+            <button
+              key={tema}
+              type="button"
+              onClick={() => setTheme(tema)}
+              aria-pressed={theme === tema}
+              className={`flex min-h-10 items-center gap-2 rounded-md border px-3 py-2 text-sm transition ${theme === tema ? 'border-primary bg-primary/10 text-primary' : 'border-muted text-muted-foreground hover:bg-muted/50'}`}
+            >
+              {TEMA_ICON[tema]}
+              <span>{TEMA_LABEL[tema]}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="rounded-lg border bg-card p-5 shadow-card">
         <h2 className="text-base font-semibold">Profil</h2>
@@ -330,8 +363,8 @@ export function PengaturanPage() {
                 {brokersQ.data!.map((b) => (
                   <tr key={b.id} className="border-b last:border-0">
                     <td className="px-3 py-3 font-medium">{b.nama}</td>
-                    <td className="angka px-3 py-3">{(Number(b.fee_beli) * 100).toFixed(2)}%</td>
-                    <td className="angka px-3 py-3">{(Number(b.fee_jual) * 100).toFixed(2)}%</td>
+                    <td className="angka px-3 py-3">{ (Number(b.fee_beli) * 100).toFixed(2) }%</td>
+                    <td className="angka px-3 py-3">{ (Number(b.fee_jual) * 100).toFixed(2) }%</td>
                     <td className="px-3 py-3">
                       <span
                         className={
@@ -350,7 +383,7 @@ export function PengaturanPage() {
                         onClick={() => {
                           setMsg(null);
                           setErr(null);
-                          if (window.confirm(`Hapus broker "${b.nama}"? Gagal jika sudah ada data terkait.`)) {
+                          if (window.confirm(`Hapus broker \"${b.nama}\"? Gagal jika sudah ada data terkait.`)) {
                             deleteBroker.mutate(b.id);
                           }
                         }}

@@ -63,4 +63,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // File route config: export lazy consts + `router` bukan komponen biasa.
+    files: ['src/app/router.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 );
