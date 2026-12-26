@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { pesanErrorAuth } from './authErrors';
 

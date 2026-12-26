@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import {
   BarChart3,
   ClipboardList,
@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { useReminderCerdas } from '@/lib/notifikasi';
 import { NotifikasiBell } from '@/components/notifikasi/NotifikasiBell';
 import { OfflineBanner } from '@/components/feedback/OfflineBanner';
@@ -136,7 +136,15 @@ export function AppShell() {
 
         <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 lg:px-8 lg:pb-10 lg:pt-6">
           <OfflineBanner />
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
+                Memuat…
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

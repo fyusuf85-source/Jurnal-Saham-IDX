@@ -5,7 +5,7 @@ import { BookOpen, ClipboardList, Filter, Plus, Search, Trash2, X } from 'lucide
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import {
   formatAngka,
   formatLot,

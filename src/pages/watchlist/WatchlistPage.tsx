@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardList, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { queryKeys } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
 import { formatRupiah } from '@/lib/format';

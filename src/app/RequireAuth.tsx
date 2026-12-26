@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from './providers';
+import { useAuth } from './contexts';
 import { profilLengkap, useProfil } from './useProfil';
 import { Skeleton } from '@/components/feedback/Skeleton';
 

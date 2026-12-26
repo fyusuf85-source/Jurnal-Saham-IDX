@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { profilLengkap, useProfil } from '@/app/useProfil';
 import { queryKeys } from '@/lib/queryClient';
 import { Skeleton } from '@/components/feedback/Skeleton';

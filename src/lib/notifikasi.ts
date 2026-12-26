@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import { queryKeys } from './queryClient';
 import { supabase } from './supabase';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import type { NotifikasiRow, ReminderJenis } from '@/types/domain';
 
 export const TIPE_REMINDER: readonly ReminderJenis[] = [

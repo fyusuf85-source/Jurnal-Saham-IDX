@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Download, Plus, Save, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryClient';
 import { ErrorState } from '@/components/feedback/ErrorState';

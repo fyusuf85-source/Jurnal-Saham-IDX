@@ -4,7 +4,7 @@ import { AlertTriangle, Bell, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryClient';
 import { dismissReminder, useReminderCerdas } from '@/lib/notifikasi';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import {

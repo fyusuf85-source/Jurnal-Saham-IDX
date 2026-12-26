@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Mail, KeyRound, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/app/providers';
+import { useAuth } from '@/app/contexts';
 import { profilLengkap, useProfil } from '@/app/useProfil';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import {
