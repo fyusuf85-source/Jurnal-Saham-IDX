@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, BarChart3 } from 'lucide-react';
 import {
@@ -38,6 +38,12 @@ import {
 } from '@/lib/format';
 
 const PALETTE = ['#2563EB', '#16A34A', '#DC2626', '#D97706', '#64748B', '#7C3AED', '#0891B2', '#BE123C'];
+
+const colorSektor = (sektor: string) => {
+  let h = 0;
+  for (const ch of sektor) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  return PALETTE[h % PALETTE.length];
+};
 
 interface BrokerAlokasi {
   id: string;
@@ -87,6 +93,8 @@ function tahunLalu(): { mulai: string; sampai: string } {
 export function PortofolioPage() {
   const [brokerId, setBrokerId] = useState<string | null>(null);
   const [periode, setPeriode] = useState(() => ({ mulai: awalTahun(), sampai: hariIni() }));
+  const [sektorDipilih, setSektorDipilih] = useState<string | null>(null);
+  const [sahamDipilih, setSahamDipilih] = useState<string | null>(null);
 
   const periodeValid = Boolean(periode.mulai && periode.sampai && periode.mulai <= periode.sampai);
 
@@ -183,6 +191,10 @@ export function PortofolioPage() {
   const jumlahSaham = posisi.length;
   const jumlahBroker = brokers.length;
   const jumlahSektor = sektorAlokasi.length;
+
+  const posisiTersaring = sektorDipilih
+    ? posisi.filter((p) => (p.sektor?.trim() || 'Lainnya') === sektorDipilih)
+    : posisi;
   const fallbackCount = posisi.filter((p) => p.sumber_harga === 'fallback').length;
   const tanggalHargaTerakhir = posisi
     .map((p) => p.tanggal_harga)
@@ -494,9 +506,13 @@ export function PortofolioPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="rounded-lg border bg-card p-4 shadow-sm">
-              <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold">Alokasi per Sektor</h2>
-                <span className="text-xs text-muted-foreground">Berdasarkan nilai pasar saat ini</span>
+                <span className="text-xs text-muted-foreground">
+                  {sektorDipilih
+                    ? `Menampilkan saham sektor “${sektorDipilih}” · klik ulang atau “Semua” untuk kosongkan`
+                    : 'Klik potongan atau baris untuk memfilter saham'}
+                </span>
               </div>
               <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
                 <div className="h-64">
@@ -508,15 +524,35 @@ export function PortofolioPage() {
                         nameKey="sektor"
                         cx="50%"
                         cy="50%"
-                        outerRadius={88}
+                        outerRadius={sektorDipilih ? 92 : 88}
                         label={(entry) => String(entry.sektor ?? '')}
+                        onClick={(entry: unknown) => {
+                          const nama = (entry as { sektor?: string } | { payload?: { sektor?: string } }) as {
+                            sektor?: string;
+                            payload?: { sektor?: string };
+                          };
+                          const klik = nama.sektor ?? nama.payload?.sektor ?? null;
+                          setSektorDipilih((prev) => (prev === klik ? null : klik ?? null));
+                        }}
+                        className="cursor-pointer focus:outline-none"
                       >
-                        {sektorAlokasi.map((_, index) => (
-                          <Cell key={`sektor-${index}`} fill={PALETTE[index % PALETTE.length]} />
+                        {sektorAlokasi.map((s) => (
+                          <Cell
+                            key={s.sektor}
+                            fill={colorSektor(s.sektor)}
+                            opacity={sektorDipilih && sektorDipilih !== s.sektor ? 0.25 : 1}
+                          />
                         ))}
                       </Pie>
                       <Tooltip formatter={(value) => formatRupiahCompact(Number(value))} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Legend
+                        wrapperStyle={{ fontSize: 11 }}
+                        onClick={(entry) => {
+                          const klik = String((entry as { dataKey?: unknown }).dataKey ?? '');
+                          if (!klik) return;
+                          setSektorDipilih((prev) => (prev === klik ? null : klik));
+                        }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -531,12 +567,24 @@ export function PortofolioPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {sektorAlokasi.map((s, index) => (
-                        <tr key={s.sektor} className="border-b last:border-0">
+                      {sektorAlokasi.map((s) => (
+                        <tr
+                          key={s.sektor}
+                          onClick={() =>
+                            setSektorDipilih((prev) => (prev === s.sektor ? null : s.sektor))
+                          }
+                          className={cn(
+                            'cursor-pointer border-b last:border-0 transition',
+                            sektorDipilih === s.sektor
+                              ? 'bg-primary/10'
+                              : 'hover:bg-muted/50',
+                          )}
+                          aria-pressed={sektorDipilih === s.sektor}
+                        >
                           <td className="px-3 py-2.5 font-medium">
                             <span
                               className="mr-2 inline-block h-2.5 w-2.5 rounded-sm"
-                              style={{ backgroundColor: PALETTE[index % PALETTE.length] }}
+                              style={{ backgroundColor: colorSektor(s.sektor) }}
                               aria-hidden="true"
                             />
                             {s.sektor}
@@ -548,6 +596,15 @@ export function PortofolioPage() {
                       ))}
                     </tbody>
                   </table>
+                  {sektorDipilih ? (
+                    <button
+                      type="button"
+                      onClick={() => setSektorDipilih(null)}
+                      className="mt-3 h-8 rounded-md border bg-background px-3 text-xs font-medium hover:bg-muted"
+                    >
+                      Tampilkan semua sektor
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </section>
@@ -624,8 +681,18 @@ export function PortofolioPage() {
 
           <section className="overflow-x-auto rounded-lg border bg-card shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-              <h2 className="text-sm font-semibold">Posisi Saham</h2>
-              <span className="text-xs text-muted-foreground">FIFO · nilai pasar berdasarkan harga terakhir</span>
+              <h2 className="text-sm font-semibold">
+                Posisi Saham
+                {sektorDipilih ? (
+                  <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                    Sektor: {sektorDipilih}
+                  </span>
+                ) : null}
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                FIFO · {formatAngka(posisiTersaring.length)} dari {formatAngka(posisi.length)} posisi ·
+                klik baris untuk rincian
+              </span>
             </div>
             <table className="w-full text-sm">
               <thead>
@@ -642,30 +709,90 @@ export function PortofolioPage() {
                 </tr>
               </thead>
               <tbody>
-                {posisi.map((p) => (
-                  <tr key={`${p.sekuritas_id}-${p.kode_saham}`} className="border-b last:border-0 hover:bg-muted/50">
-                    <td className="px-4 py-3">
-                      <span className="font-semibold">{p.kode_saham}</span>
-                      {p.nama_saham ? (
-                        <span className="ml-2 text-xs text-muted-foreground">{p.nama_saham}</span>
+                {posisiTersaring.map((p) => {
+                  const key = `${p.sekuritas_id}-${p.kode_saham}`;
+                  const terpilih = sahamDipilih === key;
+                  const stok = posisi.find((x) => `${x.sekuritas_id}-${x.kode_saham}` === key);
+                  return (
+                    <Fragment key={key}>
+                      <tr
+                        onClick={() => setSahamDipilih((prev) => (prev === key ? null : key))}
+                        className={cn(
+                          'cursor-pointer border-b last:border-0 transition',
+                          terpilih ? 'bg-primary/10' : 'hover:bg-muted/50',
+                        )}
+                        aria-pressed={terpilih}
+                      >
+                        <td className="px-4 py-3">
+                          <span className="font-semibold">{p.kode_saham}</span>
+                          {p.nama_saham ? (
+                            <span className="ml-2 text-xs text-muted-foreground">{p.nama_saham}</span>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3">{p.broker_nama}</td>
+                        <td className="px-4 py-3">{p.sektor?.trim() || 'Lainnya'}</td>
+                        <td className="px-4 py-3 text-right angka">{formatLot(p.lembar)}</td>
+                        <td className="px-4 py-3 text-right angka">{formatRupiah(p.avg_cost)}</td>
+                        <td className="px-4 py-3 text-right angka">{formatRupiah(p.harga_pakai)}</td>
+                        <td className="px-4 py-3 text-right angka font-semibold">{formatRupiah(p.nilai_pasar)}</td>
+                        <td className={cn('px-4 py-3 text-right angka', warnaPL(p.unrealized_pl))}>
+                          {tandaPL(p.unrealized_pl)}
+                          {formatRupiah(Math.abs(p.unrealized_pl))}
+                          <span className="ml-1 text-xs text-muted-foreground">
+                            ({formatPersen(p.unrealized_pl_pct, { signed: true })})
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right angka">{formatPersen(p.bobot_pct, { decimals: 1 })}</td>
+                      </tr>
+                      {terpilih && stok ? (
+                        <tr className="border-b border-primary/20 bg-primary/5">
+                          <td colSpan={9} className="px-4 py-3">
+                            <div className="grid gap-3 text-sm sm:grid-cols-3">
+                              <div>
+                                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                                  Total Modal Beli
+                                </p>
+                                <p className="angka font-semibold">{formatRupiah(stok.total_modal_beli)}</p>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  Avg cost {formatRupiah(stok.avg_cost)}/lembar
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                                  Realized P/L (sudah dicatat)
+                                </p>
+                                <p className={cn('angka font-semibold', warnaPL(stok.realized_pl))}>
+                                  {tandaPL(stok.realized_pl)}
+                                  {formatRupiah(Math.abs(stok.realized_pl))}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                                  Rencana aktif
+                                </p>
+                                {stok.target || stok.stop ? (
+                                  <p className="angka">
+                                    Target jual{' '}
+                                    {stok.target ? formatRupiah(stok.target) : '—'} · Stop loss{' '}
+                                    {stok.stop ? formatRupiah(stok.stop) : '—'}
+                                  </p>
+                                ) : (
+                                  <p className="text-muted-foreground">Belum ada rencana target/stop.</p>
+                                )}
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  Sumber harga: {stok.sumber_harga}
+                                  {stok.tanggal_harga
+                                    ? ` · ${formatTanggal(stok.tanggal_harga, 'short')}`
+                                    : ''}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
                       ) : null}
-                    </td>
-                    <td className="px-4 py-3">{p.broker_nama}</td>
-                    <td className="px-4 py-3">{p.sektor?.trim() || 'Lainnya'}</td>
-                    <td className="px-4 py-3 text-right angka">{formatLot(p.lembar)}</td>
-                    <td className="px-4 py-3 text-right angka">{formatRupiah(p.avg_cost)}</td>
-                    <td className="px-4 py-3 text-right angka">{formatRupiah(p.harga_pakai)}</td>
-                    <td className="px-4 py-3 text-right angka font-semibold">{formatRupiah(p.nilai_pasar)}</td>
-                    <td className={cn('px-4 py-3 text-right angka', warnaPL(p.unrealized_pl))}>
-                      {tandaPL(p.unrealized_pl)}
-                      {formatRupiah(Math.abs(p.unrealized_pl))}
-                      <span className="ml-1 text-xs text-muted-foreground">
-                        ({formatPersen(p.unrealized_pl_pct, { signed: true })})
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right angka">{formatPersen(p.bobot_pct, { decimals: 1 })}</td>
-                  </tr>
-                ))}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </section>
