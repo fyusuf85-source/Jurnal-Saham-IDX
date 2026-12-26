@@ -1,0 +1,17 @@
+User-agent: *
+Disallow: /login
+Disallow: /reset-password
+Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /transaksi
+Disallow: /portofolio
+Disallow: /transfer
+Disallow: /rencana
+Disallow: /watchlist
+Disallow: /laporan
+Disallow: /dana
+Disallow: /dividen
+Disallow: /aksi-korporasi
+Disallow: /impor
+Disallow: /pengaturan
+Allow: /

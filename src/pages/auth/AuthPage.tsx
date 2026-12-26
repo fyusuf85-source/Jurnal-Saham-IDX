@@ -179,7 +179,7 @@ export function AuthPage() {
           : 'Kirim Email Reset Password';
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md rounded-lg border bg-card p-6 shadow-card">
         <div className="mb-6">
           <div className="flex items-center justify-between gap-3">
@@ -313,6 +313,6 @@ export function AuthPage() {
           Alat pencatatan pribadi, bukan saran investasi.
         </p>
       </div>
-    </div>
+    </main>
   );
 }
