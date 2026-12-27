@@ -45,7 +45,9 @@ import {
   cariIndeksKolom,
   deteksiMapping,
   kunciDuplikat,
+  parseAngka,
   parseTanggal,
+  parseTipe,
   sanitasiNamaFile,
   validasiBarisImpor,
   type BarisMentah,
@@ -53,6 +55,10 @@ import {
   type TargetField,
   type TransaksiDuplikat,
 } from './imporUtils';
+import {
+  bandingkanTransaksiBroker,
+  type BarisTransaksiBroker,
+} from './rekonsiliasiImport';
 
 const BTN_PRIMARY =
   'inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50';
@@ -152,6 +158,7 @@ export function ImporPage() {
   const [cancelInfo, setCancelInfo] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [dibatalkanBatchId, setDibatalkanBatchId] = useState<string | null>(null);
+  const [rekonsiliasiTerbuka, setRekonsiliasiTerbuka] = useState(false);
 
   const idemRef = useRef('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -210,6 +217,37 @@ export function ImporPage() {
     return min && max ? { min, max } : null;
   }, [idxTanggal, barisMentah]);
 
+  const idxTipe = useMemo(() => cariIndeksKolom(mapping, 'tipe'), [mapping]);
+  const idxLembar = useMemo(() => {
+    const lembar = cariIndeksKolom(mapping, 'lembar');
+    if (lembar !== null) return lembar;
+    const lot = cariIndeksKolom(mapping, 'lot');
+    return lot;
+  }, [mapping]);
+  const idxHarga = useMemo(() => cariIndeksKolom(mapping, 'harga'), [mapping]);
+  const idxFee = useMemo(() => cariIndeksKolom(mapping, 'fee_pct'), [mapping]);
+
+  const barisBrokerRekonsiliasi = useMemo(() => {
+    if (idxTanggal === null || idxKode === null || idxTipe === null || idxLembar === null || idxHarga === null) {
+      return [];
+    }
+    const rows: BarisTransaksiBroker[] = [];
+    for (const row of barisMentah) {
+      const tanggal = parseTanggal(row.nilai[idxTanggal]);
+      const kode = tampilkanSel(row.nilai[idxKode]).trim().toUpperCase();
+      const tipe = parseTipe(row.nilai[idxTipe]);
+      const jumlah = parseAngka(row.nilai[idxLembar]);
+      const lembar = jumlah === null ? null : mapping[idxLembar] === 'lot' ? Math.round(jumlah * 100) : jumlah;
+      const harga = parseAngka(row.nilai[idxHarga]);
+      const fee = idxFee === null ? null : parseAngka(row.nilai[idxFee]);
+      if (!tanggal || !kode || !tipe || lembar === null || !Number.isInteger(lembar) || lembar <= 0 || harga === null || harga <= 0) {
+        continue;
+      }
+      rows.push({ tanggal, kode, tipe, lembar, harga, fee_pct: fee });
+    }
+    return rows;
+  }, [barisMentah, idxTanggal, idxKode, idxTipe, idxLembar, idxHarga, idxFee, mapping]);
+
   const transaksiDupQ = useQuery({
     queryKey: [
       'impor-duplikat',
@@ -219,18 +257,28 @@ export function ImporPage() {
     ],
     enabled: Boolean(brokerTerpilihId && rentangTanggal),
     queryFn: async () => {
-      let query = supabase!
-        .from('transaksi')
-        .select(
-          'tanggal,sekuritas_id,kode_saham,tipe,lembar,harga,fee_pct,alasan_kategori,alasan_detail,catatan',
-        )
-        .eq('sekuritas_id', brokerTerpilihId);
-      if (rentangTanggal) {
-        query = query.gte('tanggal', rentangTanggal.min).lte('tanggal', rentangTanggal.max);
+      const semua: TransaksiDuplikat[] = [];
+      const ukuranHalaman = 1000;
+      for (let mulai = 0; ; mulai += ukuranHalaman) {
+        let query = supabase!
+          .from('transaksi')
+          .select(
+            'id,tanggal,sekuritas_id,kode_saham,tipe,lembar,harga,fee_pct,alasan_kategori,alasan_detail,catatan',
+          )
+          .eq('sekuritas_id', brokerTerpilihId)
+          .order('tanggal', { ascending: true })
+          .order('id', { ascending: true })
+          .range(mulai, mulai + ukuranHalaman - 1);
+        if (rentangTanggal) {
+          query = query.gte('tanggal', rentangTanggal.min).lte('tanggal', rentangTanggal.max);
+        }
+        const { data, error } = await query;
+        if (error) throw error;
+        const halaman = (data ?? []) as TransaksiDuplikat[];
+        semua.push(...halaman);
+        if (halaman.length < ukuranHalaman) break;
       }
-      const { data, error } = await query.limit(5000);
-      if (error) throw error;
-      return (data ?? []) as TransaksiDuplikat[];
+      return semua;
     },
   });
 
@@ -241,6 +289,11 @@ export function ImporPage() {
     }
     return set;
   }, [transaksiDupQ.data]);
+
+  const hasilRekonsiliasi = useMemo(() => {
+    if (!rekonsiliasiTerbuka || !transaksiDupQ.data || barisBrokerRekonsiliasi.length === 0) return null;
+    return bandingkanTransaksiBroker(barisBrokerRekonsiliasi, transaksiDupQ.data);
+  }, [rekonsiliasiTerbuka, transaksiDupQ.data, barisBrokerRekonsiliasi]);
 
   const batchesQ = useQuery({
     queryKey: queryKeys.importBatches(),
@@ -649,6 +702,59 @@ export function ImporPage() {
             <p className="mt-2 text-xs text-muted-foreground">
               Menampilkan {Math.min(10, barisMentah.length)} dari {barisMentah.length} baris data.
             </p>
+          </section>
+
+          <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold">Rekonsiliasi dengan jurnal</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Bandingkan file broker dengan transaksi pada broker dan rentang tanggal yang sama. Pemeriksaan ini read-only; tidak menyimpan atau mengubah transaksi.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={!mappingLengkap || !brokerTerpilihId || barisBrokerRekonsiliasi.length === 0 || referensiMemuat || Boolean(referensiError)}
+                onClick={() => setRekonsiliasiTerbuka((open) => !open)}
+                className={BTN_SECONDARY}
+              >
+                {rekonsiliasiTerbuka ? 'Tutup pemeriksaan' : 'Bandingkan dengan jurnal'}
+              </button>
+            </div>
+            {!mappingLengkap && (
+              <p className="mt-2 text-xs text-warning">Lengkapi mapping tanggal, kode, tipe, lembar/lot, dan harga untuk pemeriksaan.</p>
+            )}
+            {referensiMemuat && rekonsiliasiTerbuka && (
+              <p className="mt-3 text-sm text-muted-foreground">Memuat transaksi jurnal untuk perbandingan…</p>
+            )}
+            {referensiError && rekonsiliasiTerbuka && (
+              <p className="mt-3 text-sm text-loss">Tidak dapat membaca transaksi jurnal: {(referensiError as Error).message}</p>
+            )}
+            {rekonsiliasiTerbuka && hasilRekonsiliasi && (
+              <div className="mt-4 space-y-4" aria-live="polite">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Cocok</p><p className="angka mt-1 text-lg font-semibold text-profit">{formatAngka(hasilRekonsiliasi.cocok.length)}</p></div>
+                  <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Berbeda</p><p className="angka mt-1 text-lg font-semibold text-warning">{formatAngka(hasilRekonsiliasi.berbeda.length)}</p></div>
+                  <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Hanya di file broker</p><p className="angka mt-1 text-lg font-semibold">{formatAngka(hasilRekonsiliasi.hanyaDiBroker.length)}</p></div>
+                  <div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Hanya di jurnal</p><p className="angka mt-1 text-lg font-semibold">{formatAngka(hasilRekonsiliasi.hanyaDiJurnal.length)}</p></div>
+                </div>
+                <p className="text-xs text-muted-foreground">Membandingkan {formatAngka(hasilRekonsiliasi.terhitungBroker)} baris file dengan {formatAngka(hasilRekonsiliasi.terhitungJurnal)} transaksi jurnal pada {broker?.nama ?? 'broker terpilih'} dan rentang {rentangTanggal?.min ?? '—'} sampai {rentangTanggal?.max ?? '—'}. Baris tidak valid tidak ikut; duplikat tetap dihitung sesuai jumlah baris. {idxFee === null ? 'File tidak memetakan fee, jadi fee tidak diperiksa.' : ''} Hasil bukan rekomendasi koreksi.</p>
+                {hasilRekonsiliasi.berbeda.length + hasilRekonsiliasi.hanyaDiBroker.length + hasilRekonsiliasi.hanyaDiJurnal.length > 0 ? (
+                  <div className="overflow-x-auto rounded-md border">
+                    <table className="min-w-full text-left text-xs">
+                      <thead className="bg-muted/50"><tr>{['Status','Tanggal','Kode','Tipe','Lembar','Harga broker','Harga jurnal','Catatan'].map((head) => <th key={head} className="whitespace-nowrap border-b px-2 py-2 font-medium text-muted-foreground">{head}</th>)}</tr></thead>
+                      <tbody>
+                        {hasilRekonsiliasi.berbeda.map((item, i) => <tr key={`beda-${i}`}><td className="border-b px-2 py-2 text-warning">Berbeda: {item.perbedaan.join(', ')}</td><td className="border-b px-2 py-2">{item.broker.tanggal}</td><td className="border-b px-2 py-2 font-medium">{item.broker.kode}</td><td className="border-b px-2 py-2">{item.broker.tipe}</td><td className="angka border-b px-2 py-2 text-right">{formatAngka(item.broker.lembar)}</td><td className="angka border-b px-2 py-2 text-right">{formatHarga(item.broker.harga)}</td><td className="angka border-b px-2 py-2 text-right">{formatHarga(Number(item.jurnal.harga))}</td><td className="border-b px-2 py-2">{item.perbedaan.includes('fee_pct') ? 'Fee berbeda' : 'Periksa detail transaksi'}</td></tr>)}
+                        {hasilRekonsiliasi.hanyaDiBroker.map((item, i) => <tr key={`broker-${i}`}><td className="border-b px-2 py-2 text-warning">Tidak ada di jurnal</td><td className="border-b px-2 py-2">{item.tanggal}</td><td className="border-b px-2 py-2 font-medium">{item.kode}</td><td className="border-b px-2 py-2">{item.tipe}</td><td className="angka border-b px-2 py-2 text-right">{formatAngka(item.lembar)}</td><td className="angka border-b px-2 py-2 text-right">{formatHarga(item.harga)}</td><td className="border-b px-2 py-2">—</td><td className="border-b px-2 py-2">Belum tercatat pada jurnal</td></tr>)}
+                        {hasilRekonsiliasi.hanyaDiJurnal.map((item, i) => <tr key={`jurnal-${i}`}><td className="border-b px-2 py-2 text-warning">Tidak ada di file</td><td className="border-b px-2 py-2">{item.tanggal}</td><td className="border-b px-2 py-2 font-medium">{item.kode_saham}</td><td className="border-b px-2 py-2">{item.tipe}</td><td className="angka border-b px-2 py-2 text-right">{formatAngka(Number(item.lembar))}</td><td className="border-b px-2 py-2">—</td><td className="angka border-b px-2 py-2 text-right">{formatHarga(Number(item.harga))}</td><td className="border-b px-2 py-2">Tidak ditemukan pada file yang dipilih</td></tr>)}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="rounded-md border border-profit/30 bg-profit/5 p-3 text-sm text-profit">Semua transaksi pada cakupan pemeriksaan cocok. Ini tidak memverifikasi saldo kas atau posisi akhir broker.</p>
+                )}
+              </div>
+            )}
           </section>
 
           <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-5">
