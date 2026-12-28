@@ -96,6 +96,12 @@ export function PortofolioPage() {
   const periodeValid = Boolean(periode.mulai && periode.sampai && periode.mulai <= periode.sampai);
 
   const portofolioQ = useQuery({
+    queryKey: queryKeys.portofolio(brokerId),
+    enabled: Boolean(supabase),
+    queryFn: () => api.portofolio(brokerId),
+  });
+
+  const semuaBrokerQ = useQuery({
     queryKey: queryKeys.portofolio(),
     enabled: Boolean(supabase),
     queryFn: () => api.portofolio(),
@@ -136,6 +142,14 @@ export function PortofolioPage() {
       .map((b) => ({ ...b, bobot: total > 0 ? (b.nilai / total) * 100 : 0 }))
       .sort((a, b) => b.nilai - a.nilai);
   }, [posisi]);
+
+  const opsiBroker = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of semuaBrokerQ.data?.posisi ?? []) {
+      if (!map.has(p.sekuritas_id)) map.set(p.sekuritas_id, p.broker_nama);
+    }
+    return [...map.entries()].map(([id, nama]) => ({ id, nama }));
+  }, [semuaBrokerQ.data]);
 
   const sektorAlokasi = useMemo<SektorAlokasi[]>(() => {
     const map = new Map<string, SektorAlokasi>();
@@ -251,7 +265,7 @@ export function PortofolioPage() {
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <label className="block">
                 <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Broker untuk grafik perkembangan
+                  Filter broker
                 </span>
                 <select
                   value={brokerId ?? ''}
@@ -259,7 +273,7 @@ export function PortofolioPage() {
                   className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-1 focus:ring-ring"
                 >
                   <option value="">Semua broker</option>
-                  {brokers.map((b) => (
+                  {opsiBroker.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.nama}
                     </option>
