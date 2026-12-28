@@ -75,5 +75,15 @@ begin
  perform pg_temp.tc_report('T63','Tanggal tidak valid dan jumlah nonpositif ditolak',not coalesce((v->>'ok')::boolean,true) and jsonb_array_length(coalesce(v->'errors','[]'::jsonb))>0,v::text);
 end $$;
 
+-- T64: invalid idempotency_key format (e.g. contains spaces or unsafe chars) rejected.
+do $$
+declare v jsonb;
+begin
+ v:=public.rpc_impor_arus_dana('00000000-0000-0000-0000-0000000000c1',
+  '[{"baris":2,"tanggal":"2025-01-21","tipe":"setoran","arah":"masuk","jumlah":100,"catatan":"valid"}]',
+  'cash batch key with spaces!','test-stockbit');
+ perform pg_temp.tc_report('T64','Format idempotency_key dengan karakter tidak aman ditolak',not coalesce((v->>'ok')::boolean,true) and (v->>'error_code')='VALIDATION_ERROR',v::text);
+end $$;
+
 select no,nama,ok,detail from test_hasil order by no;
 rollback;

@@ -173,7 +173,9 @@ export function DividenPage() {
                   </button>
                   <button
                     type="button"
+                    disabled={hapus.isPending}
                     onClick={() => {
+                      if (hapus.isPending) return;
                       if (
                         confirm(
                           row.tipe === 'saham'
@@ -184,7 +186,7 @@ export function DividenPage() {
                         hapus.mutate(row);
                       }
                     }}
-                    className="rounded-md p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="rounded-md p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
                     aria-label="Hapus dividen"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -335,6 +337,7 @@ function DividenForm({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (save.isPending) return;
     setError(null);
 
     if (!form.p_sekuritas_id) {
