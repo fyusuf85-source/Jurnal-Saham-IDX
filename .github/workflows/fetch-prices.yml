@@ -1,4 +1,4 @@
-name: Daily Price Fetch and Telegram Alert
+name: Daily Price Fetch, News Monitor & Telegram Alert
 
 on:
   schedule:
@@ -17,12 +17,23 @@ jobs:
         with:
           python-version: '3.10'
 
+      - name: Install dependencies
+        run: |
+          pip install requests loguru
+
       - name: Fetch Realtime Prices
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           python3 scripts/fetch-prices.py
+
+      - name: Run News Monitor (Market & Development Opportunities)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 scripts/news-monitor.py || echo "News monitor completed with warnings"
 
       - name: Send Telegram Alert / Summary
         env:
