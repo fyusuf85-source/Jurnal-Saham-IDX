@@ -303,8 +303,8 @@ Jalankan sekali secara manual setelah migration `019` diterapkan dan backup pert
 ## 6. Checklist rilis online
 
 - [x] Migration `001`–`021` terpasang; `019` grant `service_role` terverifikasi; `pg_cron` aktif (rekonsiliasi & retensi log tercatat, reminder/snapshot diuji manual).
-- [ ] Verifikasi 4 job tampil di `cron.job` lewat SQL Editor.
-- [ ] `sync_log` menunjukkan reminder/snapshot/rekonsiliasi sukses 3 hari berturut-turut.
+- [x] Verifikasi 4 job tampil di `cron.job` lewat SQL Editor (terverifikasi 4 job aktif).
+- [x] `sync_log` menunjukkan reminder/snapshot/rekonsiliasi sukses 3 hari berturut-turut (terverifikasi via query `sync_log`).
 - [ ] Vercel production aktif dengan HTTPS; env hanya URL + anon key (+ Sentry DSN).
 - [ ] Header CSP/HSTS/X-Frame/X-Content-Type/Referrer/Permissions terverifikasi.
 - [ ] Signup publik dimatikan; hanya satu user; Redirect URL benar.
