@@ -4,11 +4,8 @@ import { AlertTriangle, BarChart3 } from 'lucide-react';
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Line,
   LineChart,
   Pie,
@@ -507,15 +504,30 @@ export function PortofolioPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="rounded-lg border bg-card p-4 shadow-sm">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold">Alokasi per Sektor</h2>
-                <span className="text-xs text-muted-foreground">
-                  {sektorDipilih
-                    ? `Menampilkan saham sektor “${sektorDipilih}” · klik ulang atau “Semua” untuk kosongkan`
-                    : 'Klik potongan atau baris untuk memfilter saham'}
-                </span>
+                <div>
+                  <h2 className="text-sm font-semibold">Alokasi per Sektor</h2>
+                  <p className="text-xs text-muted-foreground">
+                    {sektorDipilih
+                      ? `Filter aktif: ${sektorDipilih}`
+                      : 'Klik sektor untuk memfilter tabel posisi'}
+                  </p>
+                </div>
+                {sektorDipilih ? (
+                  <button
+                    type="button"
+                    onClick={() => setSektorDipilih(null)}
+                    className="h-7 rounded-full border bg-background px-3 text-xs font-medium hover:bg-muted"
+                  >
+                    Tampilkan semua
+                  </button>
+                ) : (
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                    {formatAngka(jumlahSektor)} sektor
+                  </span>
+                )}
               </div>
-              <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
-                <div className="h-64">
+              <div className="grid items-center gap-4 sm:grid-cols-[220px_1fr]">
+                <div className="relative mx-auto h-56 w-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -524,8 +536,12 @@ export function PortofolioPage() {
                         nameKey="sektor"
                         cx="50%"
                         cy="50%"
-                        outerRadius={sektorDipilih ? 92 : 88}
-                        label={(entry) => String(entry.sektor ?? '')}
+                        innerRadius={64}
+                        outerRadius={92}
+                        paddingAngle={2}
+                        cornerRadius={5}
+                        stroke="none"
+                        labelLine={false}
                         onClick={(entry: unknown) => {
                           const nama = (entry as { sektor?: string } | { payload?: { sektor?: string } }) as {
                             sektor?: string;
@@ -544,137 +560,127 @@ export function PortofolioPage() {
                           />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(value) => formatRupiahCompact(Number(value))} />
-                      <Legend
-                        wrapperStyle={{ fontSize: 11 }}
-                        onClick={(entry) => {
-                          const klik = String((entry as { dataKey?: unknown }).dataKey ?? '');
-                          if (!klik) return;
-                          setSektorDipilih((prev) => (prev === klik ? null : klik));
-                        }}
+                      <Tooltip
+                        formatter={(value, name) => [formatRupiah(Number(value)), String(name)]}
                       />
                     </PieChart>
                   </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Total</span>
+                    <span className="angka text-base font-semibold">{formatRupiahCompact(totalPasar)}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {formatAngka(jumlahSaham)} saham
+                    </span>
+                  </div>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
-                        <th className="px-3 py-2.5">Sektor</th>
-                        <th className="px-3 py-2.5 text-right">Saham</th>
-                        <th className="px-3 py-2.5 text-right">Nilai</th>
-                        <th className="px-3 py-2.5 text-right">Bobot</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sektorAlokasi.map((s) => (
-                        <tr
-                          key={s.sektor}
-                          onClick={() =>
-                            setSektorDipilih((prev) => (prev === s.sektor ? null : s.sektor))
-                          }
-                          className={cn(
-                            'cursor-pointer border-b last:border-0 transition',
-                            sektorDipilih === s.sektor
-                              ? 'bg-primary/10'
-                              : 'hover:bg-muted/50',
-                          )}
-                          aria-pressed={sektorDipilih === s.sektor}
-                        >
-                          <td className="px-3 py-2.5 font-medium">
+                <div className="space-y-1.5">
+                  {sektorAlokasi.map((s) => {
+                    const aktif = sektorDipilih === s.sektor;
+                    const redup = sektorDipilih !== null && !aktif;
+                    return (
+                      <button
+                        key={s.sektor}
+                        type="button"
+                        onClick={() =>
+                          setSektorDipilih((prev) => (prev === s.sektor ? null : s.sektor))
+                        }
+                        className={cn(
+                          'block w-full rounded-md px-2.5 py-2 text-left transition',
+                          aktif ? 'bg-primary/10 ring-1 ring-primary/30' : 'hover:bg-muted/60',
+                          redup && 'opacity-45',
+                        )}
+                        aria-pressed={aktif}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="flex min-w-0 items-center gap-2 font-medium">
                             <span
-                              className="mr-2 inline-block h-2.5 w-2.5 rounded-sm"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{ backgroundColor: colorSektor(s.sektor) }}
                               aria-hidden="true"
                             />
-                            {s.sektor}
-                          </td>
-                          <td className="angka px-3 py-2.5 text-right">{formatAngka(s.jumlah)}</td>
-                          <td className="angka px-3 py-2.5 text-right">{formatRupiah(s.nilai)}</td>
-                          <td className="angka px-3 py-2.5 text-right">{formatPersen(s.bobot, { decimals: 1 })}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {sektorDipilih ? (
-                    <button
-                      type="button"
-                      onClick={() => setSektorDipilih(null)}
-                      className="mt-3 h-8 rounded-md border bg-background px-3 text-xs font-medium hover:bg-muted"
-                    >
-                      Tampilkan semua sektor
-                    </button>
-                  ) : null}
+                            <span className="truncate">{s.sektor}</span>
+                          </span>
+                          <span className="angka shrink-0 text-xs text-muted-foreground">
+                            {formatPersen(s.bobot, { decimals: 1 })}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{
+                                width: `${Math.max(2, Math.min(100, s.bobot))}%`,
+                                backgroundColor: colorSektor(s.sektor),
+                              }}
+                            />
+                          </div>
+                          <span className="angka w-24 shrink-0 text-right text-xs text-muted-foreground">
+                            {formatRupiah(s.nilai)}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-muted-foreground">
+                          {formatAngka(s.jumlah)} saham
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </section>
 
             <section className="rounded-lg border bg-card p-4 shadow-sm">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold">Alokasi per Broker</h2>
-                <span className="text-xs text-muted-foreground">Berdasarkan nilai pasar saat ini</span>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
-                <div className="h-64">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={brokers} layout="vertical" margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.35} />
-                      <XAxis
-                        type="number"
-                        tick={{ fontSize: 11 }}
-                        tickFormatter={(v: number) => formatRupiahCompact(v)}
-                        width={70}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="nama"
-                        width={140}
-                        tick={{ fontSize: 11 }}
-                        interval={0}
-                      />
-                      <Tooltip formatter={(value) => formatRupiah(Number(value))} />
-                      <Bar dataKey="nilai" name="Nilai Pasar" radius={[0, 4, 4, 0]}>
-                        {brokers.map((_, index) => (
-                          <Cell key={`broker-${index}`} fill={PALETTE[index % PALETTE.length]} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                <div>
+                  <h2 className="text-sm font-semibold">Alokasi per Broker</h2>
+                  <p className="text-xs text-muted-foreground">Berdasarkan nilai pasar saat ini</p>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
-                        <th className="px-3 py-2.5">Broker</th>
-                        <th className="px-3 py-2.5 text-right">Lembar</th>
-                        <th className="px-3 py-2.5 text-right">Nilai</th>
-                        <th className="px-3 py-2.5 text-right">P/L</th>
-                        <th className="px-3 py-2.5 text-right">Bobot</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {brokers.map((b, index) => (
-                        <tr key={b.id} className="border-b last:border-0">
-                          <td className="px-3 py-2.5 font-medium">
-                            <span
-                              className="mr-2 inline-block h-2.5 w-2.5 rounded-sm"
-                              style={{ backgroundColor: PALETTE[index % PALETTE.length] }}
-                              aria-hidden="true"
-                            />
-                            {b.nama}
-                          </td>
-                          <td className="angka px-3 py-2.5 text-right">{formatLot(b.lembar)}</td>
-                          <td className="angka px-3 py-2.5 text-right">{formatRupiah(b.nilai)}</td>
-                          <td className={cn('angka px-3 py-2.5 text-right', warnaPL(b.pl))}>
+                <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                  {formatAngka(jumlahBroker)} broker
+                </span>
+              </div>
+              <div className="space-y-3">
+                {brokers.map((b, index) => {
+                  const warna = PALETTE[index % PALETTE.length];
+                  return (
+                    <div
+                      key={b.id}
+                      className="rounded-md px-1 py-1 transition hover:bg-muted/40"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white"
+                            style={{ backgroundColor: warna }}
+                          >
+                            {index + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">{b.nama}</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {formatLot(b.lembar)} · {formatPersen(b.bobot, { decimals: 1 })}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="angka text-sm font-semibold">{formatRupiah(b.nilai)}</p>
+                          <p className={cn('angka text-[11px]', warnaPL(b.pl))}>
                             {tandaPL(b.pl)}
                             {formatRupiah(Math.abs(b.pl))}
-                          </td>
-                          <td className="angka px-3 py-2.5 text-right">{formatPersen(b.bobot, { decimals: 1 })}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${Math.max(2, Math.min(100, b.bobot))}%`,
+                            backgroundColor: warna,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           </div>
