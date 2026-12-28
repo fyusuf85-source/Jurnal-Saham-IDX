@@ -1,0 +1,22 @@
+# UptimeRobot Monitor Setup Guide (for Bos Fuad)
+
+## 📌 Langkah-Langkahnya:
+
+1. **Buka Browser** dan buka https://uptimerobot.com
+2. **Log in** ke akun UptimeRobot Anda (gunakan email dan password yang sudah ada)
+3. **Klik "Add New Monitor"** di menu kiri
+4. Pilih:
+   - **Monitor Type**: HTTP(s)
+   - **Friendly Name**: "Jurnal Saham IDX"
+   - **URL**: https://jurnal-saham-idx.vercel.app/
+   - **Monitoring Interval**: 5 menit
+   - **Response Timeout**: 30 detik
+   - **Alert Contacts**: Tambahkan email pribadi Bos Fuad (atau email tim)
+5. **Simpan** monitor dengan klik tombol "Save"
+
+**Catatan Penting:**
+- URL aplikasi: https://jurnal-saham-idx.vercel.app/
+- Interval: 5 menit (300 detik)
+- Alert: Email ke Bos Fuad (atau email tim)
+- Jangan lupa klik tombol "Save" setelah membuat monitor
+- Jangan lupa cek email untuk konfirmasi monitor aktif

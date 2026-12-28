@@ -1,0 +1,2092 @@
+{
+  "transaksi": [
+    {
+      "tanggal": "2026-04-30",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 398.0,
+      "fee_input": 60.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-04-24",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 2500,
+      "harga": 450.0,
+      "fee_input": 1688.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-04-23",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 2600,
+      "harga": 470.0,
+      "fee_input": 1833.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-04-23",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 1400,
+      "harga": 484.0,
+      "fee_input": 1016.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-04-22",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 1200,
+      "harga": 500.0,
+      "fee_input": 900.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-04-22",
+      "kode_saham": "IRSX",
+      "tipe": "SELL",
+      "lembar": 6700,
+      "harga": 482.0,
+      "fee_input": 8074.0,
+      "catatan": "Import Stockbit SELL IRSX"
+    },
+    {
+      "tanggal": "2026-03-17",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 4000,
+      "harga": 428.0,
+      "fee_input": 2568.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-03-04",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 800,
+      "harga": 490.0,
+      "fee_input": 588.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-03-03",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 535.0,
+      "fee_input": 321.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-03-03",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 1500,
+      "harga": 540.0,
+      "fee_input": 1215.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-03-03",
+      "kode_saham": "IRSX",
+      "tipe": "SELL",
+      "lembar": 1800,
+      "harga": 520.0,
+      "fee_input": 2340.0,
+      "catatan": "Import Stockbit SELL IRSX"
+    },
+    {
+      "tanggal": "2026-02-09",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 490.0,
+      "fee_input": 74.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-02-09",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 492.0,
+      "fee_input": 148.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-02-09",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 500.0,
+      "fee_input": 150.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-02-02",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 500,
+      "harga": 500.0,
+      "fee_input": 375.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-02-02",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 535.0,
+      "fee_input": 321.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-02-02",
+      "kode_saham": "IRSX",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 550.0,
+      "fee_input": 330.0,
+      "catatan": "Import Stockbit BUY IRSX"
+    },
+    {
+      "tanggal": "2026-01-21",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 394.0,
+      "fee_input": 59.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2026-01-19",
+      "kode_saham": "CBRE",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 990.0,
+      "fee_input": 446.0,
+      "catatan": "Import Stockbit BUY CBRE"
+    },
+    {
+      "tanggal": "2026-01-19",
+      "kode_saham": "ELIT",
+      "tipe": "SELL",
+      "lembar": 1100,
+      "harga": 284.0,
+      "fee_input": 781.0,
+      "catatan": "Import Stockbit SELL ELIT"
+    },
+    {
+      "tanggal": "2026-01-09",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 1300,
+      "harga": 466.0,
+      "fee_input": 909.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2026-01-09",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 470.0,
+      "fee_input": 705.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2026-01-09",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 472.0,
+      "fee_input": 708.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2026-01-09",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 474.0,
+      "fee_input": 711.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2026-01-08",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 9700,
+      "harga": 212.0,
+      "fee_input": 5141.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-09-26",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 8600,
+      "harga": 186.0,
+      "fee_input": 2399.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-09-26",
+      "kode_saham": "MBMA",
+      "tipe": "SELL",
+      "lembar": 2800,
+      "harga": 580.0,
+      "fee_input": 4060.0,
+      "catatan": "Import Stockbit SELL MBMA"
+    },
+    {
+      "tanggal": "2025-09-16",
+      "kode_saham": "BSBK",
+      "tipe": "BUY",
+      "lembar": 3500,
+      "harga": 102.0,
+      "fee_input": 536.0,
+      "catatan": "Import Stockbit BUY BSBK"
+    },
+    {
+      "tanggal": "2025-09-16",
+      "kode_saham": "BUMI",
+      "tipe": "SELL",
+      "lembar": 2800,
+      "harga": 121.0,
+      "fee_input": 847.0,
+      "catatan": "Import Stockbit SELL BUMI"
+    },
+    {
+      "tanggal": "2025-01-27",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 1100,
+      "harga": 216.0,
+      "fee_input": 356.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-01-05",
+      "kode_saham": "MLPL",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 114.0,
+      "fee_input": 29.0,
+      "catatan": "Import Stockbit SELL MLPL"
+    },
+    {
+      "tanggal": "2025-01-01",
+      "kode_saham": "MBMA",
+      "tipe": "BUY",
+      "lembar": 1300,
+      "harga": 510.0,
+      "fee_input": 995.0,
+      "catatan": "Import Stockbit BUY MBMA"
+    },
+    {
+      "tanggal": "2025-01-01",
+      "kode_saham": "MINA",
+      "tipe": "SELL",
+      "lembar": 4800,
+      "harga": 140.0,
+      "fee_input": 1680.0,
+      "catatan": "Import Stockbit SELL MINA"
+    },
+    {
+      "tanggal": "2025-07-31",
+      "kode_saham": "MINA",
+      "tipe": "BUY",
+      "lembar": 2500,
+      "harga": 131.0,
+      "fee_input": 491.0,
+      "catatan": "Import Stockbit BUY MINA"
+    },
+    {
+      "tanggal": "2025-07-31",
+      "kode_saham": "DEWA",
+      "tipe": "SELL",
+      "lembar": 1300,
+      "harga": 240.0,
+      "fee_input": 780.0,
+      "catatan": "Import Stockbit SELL DEWA"
+    },
+    {
+      "tanggal": "2025-07-30",
+      "kode_saham": "DEWA",
+      "tipe": "BUY",
+      "lembar": 1300,
+      "harga": 230.0,
+      "fee_input": 449.0,
+      "catatan": "Import Stockbit BUY DEWA"
+    },
+    {
+      "tanggal": "2025-07-30",
+      "kode_saham": "MINA",
+      "tipe": "BUY",
+      "lembar": 2300,
+      "harga": 133.0,
+      "fee_input": 459.0,
+      "catatan": "Import Stockbit BUY MINA"
+    },
+    {
+      "tanggal": "2025-07-30",
+      "kode_saham": "MBMA",
+      "tipe": "BUY",
+      "lembar": 1500,
+      "harga": 525.0,
+      "fee_input": 1181.0,
+      "catatan": "Import Stockbit BUY MBMA"
+    },
+    {
+      "tanggal": "2025-07-30",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 2500,
+      "harga": 140.0,
+      "fee_input": 875.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-07-30",
+      "kode_saham": "WIRG",
+      "tipe": "SELL",
+      "lembar": 2700,
+      "harga": 119.0,
+      "fee_input": 803.0,
+      "catatan": "Import Stockbit SELL WIRG"
+    },
+    {
+      "tanggal": "2025-07-30",
+      "kode_saham": "DEWA",
+      "tipe": "SELL",
+      "lembar": 3000,
+      "harga": 238.0,
+      "fee_input": 1785.0,
+      "catatan": "Import Stockbit SELL DEWA"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 2500,
+      "harga": 137.0,
+      "fee_input": 514.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "DEWA",
+      "tipe": "BUY",
+      "lembar": 3000,
+      "harga": 232.0,
+      "fee_input": 1044.0,
+      "catatan": "Import Stockbit BUY DEWA"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "WIRG",
+      "tipe": "BUY",
+      "lembar": 2700,
+      "harga": 116.0,
+      "fee_input": 470.0,
+      "catatan": "Import Stockbit BUY WIRG"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "INET",
+      "tipe": "SELL",
+      "lembar": 2100,
+      "harga": 312.0,
+      "fee_input": 1638.0,
+      "catatan": "Import Stockbit SELL INET"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 2400,
+      "harga": 170.0,
+      "fee_input": 1020.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 2800,
+      "harga": 117.0,
+      "fee_input": 491.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "INET",
+      "tipe": "BUY",
+      "lembar": 2100,
+      "harga": 308.0,
+      "fee_input": 970.0,
+      "catatan": "Import Stockbit BUY INET"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "BKSL",
+      "tipe": "SELL",
+      "lembar": 1700,
+      "harga": 145.0,
+      "fee_input": 616.0,
+      "catatan": "Import Stockbit SELL BKSL"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "BKSL",
+      "tipe": "SELL",
+      "lembar": 4000,
+      "harga": 143.0,
+      "fee_input": 1430.0,
+      "catatan": "Import Stockbit SELL BKSL"
+    },
+    {
+      "tanggal": "2025-07-29",
+      "kode_saham": "BKSL",
+      "tipe": "SELL",
+      "lembar": 1100,
+      "harga": 142.0,
+      "fee_input": 391.0,
+      "catatan": "Import Stockbit SELL BKSL"
+    },
+    {
+      "tanggal": "2025-07-16",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 2400,
+      "harga": 165.0,
+      "fee_input": 594.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-07-16",
+      "kode_saham": "BUMI",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 118.0,
+      "fee_input": 30.0,
+      "catatan": "Import Stockbit SELL BUMI"
+    },
+    {
+      "tanggal": "2025-07-16",
+      "kode_saham": "INET",
+      "tipe": "SELL",
+      "lembar": 1500,
+      "harga": 246.0,
+      "fee_input": 923.0,
+      "catatan": "Import Stockbit SELL INET"
+    },
+    {
+      "tanggal": "2025-07-15",
+      "kode_saham": "INET",
+      "tipe": "BUY",
+      "lembar": 1500,
+      "harga": 240.0,
+      "fee_input": 540.0,
+      "catatan": "Import Stockbit BUY INET"
+    },
+    {
+      "tanggal": "2025-07-15",
+      "kode_saham": "ENRG",
+      "tipe": "SELL",
+      "lembar": 1000,
+      "harga": 370.0,
+      "fee_input": 925.0,
+      "catatan": "Import Stockbit SELL ENRG"
+    },
+    {
+      "tanggal": "2025-07-14",
+      "kode_saham": "BKSL",
+      "tipe": "BUY",
+      "lembar": 1700,
+      "harga": 128.0,
+      "fee_input": 326.0,
+      "catatan": "Import Stockbit BUY BKSL"
+    },
+    {
+      "tanggal": "2025-07-11",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 1200,
+      "harga": 189.0,
+      "fee_input": 567.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 1200,
+      "harga": 185.0,
+      "fee_input": 333.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "kode_saham": "BKSL",
+      "tipe": "BUY",
+      "lembar": 1100,
+      "harga": 135.0,
+      "fee_input": 223.0,
+      "catatan": "Import Stockbit BUY BKSL"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "kode_saham": "DOOH",
+      "tipe": "SELL",
+      "lembar": 1600,
+      "harga": 96.0,
+      "fee_input": 384.0,
+      "catatan": "Import Stockbit SELL DOOH"
+    },
+    {
+      "tanggal": "2025-07-08",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 116.0,
+      "fee_input": 17.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2025-06-24",
+      "kode_saham": "DOOH",
+      "tipe": "BUY",
+      "lembar": 1600,
+      "harga": 94.0,
+      "fee_input": 226.0,
+      "catatan": "Import Stockbit BUY DOOH"
+    },
+    {
+      "tanggal": "2025-06-24",
+      "kode_saham": "ENRG",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 350.0,
+      "fee_input": 525.0,
+      "catatan": "Import Stockbit BUY ENRG"
+    },
+    {
+      "tanggal": "2025-06-24",
+      "kode_saham": "BKSL",
+      "tipe": "BUY",
+      "lembar": 4000,
+      "harga": 137.0,
+      "fee_input": 822.0,
+      "catatan": "Import Stockbit BUY BKSL"
+    },
+    {
+      "tanggal": "2025-06-24",
+      "kode_saham": "INET",
+      "tipe": "SELL",
+      "lembar": 6200,
+      "harga": 170.0,
+      "fee_input": 2635.0,
+      "catatan": "Import Stockbit SELL INET"
+    },
+    {
+      "tanggal": "2025-06-20",
+      "kode_saham": "INET",
+      "tipe": "BUY",
+      "lembar": 6200,
+      "harga": 165.0,
+      "fee_input": 1535.0,
+      "catatan": "Import Stockbit BUY INET"
+    },
+    {
+      "tanggal": "2025-06-20",
+      "kode_saham": "DKHH",
+      "tipe": "SELL",
+      "lembar": 15000,
+      "harga": 69.0,
+      "fee_input": 2588.0,
+      "catatan": "Import Stockbit SELL DKHH"
+    },
+    {
+      "tanggal": "2025-06-20",
+      "kode_saham": "DKHH",
+      "tipe": "BUY",
+      "lembar": 15000,
+      "harga": 72.0,
+      "fee_input": 1620.0,
+      "catatan": "Import Stockbit BUY DKHH"
+    },
+    {
+      "tanggal": "2025-06-20",
+      "kode_saham": "DEWA",
+      "tipe": "SELL",
+      "lembar": 5900,
+      "harga": 184.0,
+      "fee_input": 2714.0,
+      "catatan": "Import Stockbit SELL DEWA"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "kode_saham": "DEWA",
+      "tipe": "BUY",
+      "lembar": 5900,
+      "harga": 178.0,
+      "fee_input": 1575.0,
+      "catatan": "Import Stockbit BUY DEWA"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "kode_saham": "ENRG",
+      "tipe": "SELL",
+      "lembar": 3100,
+      "harga": 346.0,
+      "fee_input": 2682.0,
+      "catatan": "Import Stockbit SELL ENRG"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "kode_saham": "ENRG",
+      "tipe": "BUY",
+      "lembar": 3100,
+      "harga": 340.0,
+      "fee_input": 1581.0,
+      "catatan": "Import Stockbit BUY ENRG"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "kode_saham": "BRRC",
+      "tipe": "SELL",
+      "lembar": 400,
+      "harga": 60.0,
+      "fee_input": 60.0,
+      "catatan": "Import Stockbit SELL BRRC"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 6500,
+      "harga": 159.0,
+      "fee_input": 2584.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "kode_saham": "BRRC",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 58.0,
+      "fee_input": 35.0,
+      "catatan": "Import Stockbit BUY BRRC"
+    },
+    {
+      "tanggal": "2025-06-18",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 6500,
+      "harga": 156.0,
+      "fee_input": 1521.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-06-18",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 6900,
+      "harga": 149.0,
+      "fee_input": 2570.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-06-17",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 6900,
+      "harga": 147.0,
+      "fee_input": 1521.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-06-17",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 3100,
+      "harga": 165.0,
+      "fee_input": 1279.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-06-17",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 3100,
+      "harga": 165.0,
+      "fee_input": 1279.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 3000,
+      "harga": 153.0,
+      "fee_input": 689.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 153.0,
+      "fee_input": 23.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "HUMI",
+      "tipe": "SELL",
+      "lembar": 8200,
+      "harga": 59.0,
+      "fee_input": 1210.0,
+      "catatan": "Import Stockbit SELL HUMI"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "HUMI",
+      "tipe": "BUY",
+      "lembar": 8200,
+      "harga": 58.0,
+      "fee_input": 713.0,
+      "catatan": "Import Stockbit BUY HUMI"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "ADHI",
+      "tipe": "SELL",
+      "lembar": 1700,
+      "harga": 282.0,
+      "fee_input": 1199.0,
+      "catatan": "Import Stockbit SELL ADHI"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "ADHI",
+      "tipe": "BUY",
+      "lembar": 1600,
+      "harga": 284.0,
+      "fee_input": 682.0,
+      "catatan": "Import Stockbit BUY ADHI"
+    },
+    {
+      "tanggal": "2025-06-13",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 3000,
+      "harga": 147.0,
+      "fee_input": 1103.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-06-11",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 2200,
+      "harga": 139.0,
+      "fee_input": 459.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-06-11",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 800,
+      "harga": 140.0,
+      "fee_input": 168.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-06-11",
+      "kode_saham": "KAQI",
+      "tipe": "SELL",
+      "lembar": 6400,
+      "harga": 50.0,
+      "fee_input": 800.0,
+      "catatan": "Import Stockbit SELL KAQI"
+    },
+    {
+      "tanggal": "2025-06-11",
+      "kode_saham": "INDX",
+      "tipe": "SELL",
+      "lembar": 1400,
+      "harga": 78.0,
+      "fee_input": 273.0,
+      "catatan": "Import Stockbit SELL INDX"
+    },
+    {
+      "tanggal": "2025-06-05",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 3100,
+      "harga": 158.0,
+      "fee_input": 735.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-06-05",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 3200,
+      "harga": 152.0,
+      "fee_input": 1216.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 3200,
+      "harga": 141.0,
+      "fee_input": 677.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 3300,
+      "harga": 137.0,
+      "fee_input": 1130.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 3300,
+      "harga": 134.0,
+      "fee_input": 663.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 3500,
+      "harga": 128.0,
+      "fee_input": 1120.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 2400,
+      "harga": 124.0,
+      "fee_input": 446.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 1100,
+      "harga": 124.0,
+      "fee_input": 205.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-06-04",
+      "kode_saham": "INET",
+      "tipe": "SELL",
+      "lembar": 2500,
+      "harga": 175.0,
+      "fee_input": 1094.0,
+      "catatan": "Import Stockbit SELL INET"
+    },
+    {
+      "tanggal": "2025-06-03",
+      "kode_saham": "INDX",
+      "tipe": "BUY",
+      "lembar": 1400,
+      "harga": 87.0,
+      "fee_input": 183.0,
+      "catatan": "Import Stockbit BUY INDX"
+    },
+    {
+      "tanggal": "2025-06-03",
+      "kode_saham": "UNIQ",
+      "tipe": "SELL",
+      "lembar": 300,
+      "harga": 416.0,
+      "fee_input": 312.0,
+      "catatan": "Import Stockbit SELL UNIQ"
+    },
+    {
+      "tanggal": "2025-06-02",
+      "kode_saham": "INET",
+      "tipe": "BUY",
+      "lembar": 2300,
+      "harga": 174.0,
+      "fee_input": 600.0,
+      "catatan": "Import Stockbit BUY INET"
+    },
+    {
+      "tanggal": "2025-06-02",
+      "kode_saham": "ARCI",
+      "tipe": "SELL",
+      "lembar": 1100,
+      "harga": 368.0,
+      "fee_input": 1012.0,
+      "catatan": "Import Stockbit SELL ARCI"
+    },
+    {
+      "tanggal": "2025-06-02",
+      "kode_saham": "INET",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 175.0,
+      "fee_input": 53.0,
+      "catatan": "Import Stockbit BUY INET"
+    },
+    {
+      "tanggal": "2025-06-02",
+      "kode_saham": "ARCI",
+      "tipe": "BUY",
+      "lembar": 1100,
+      "harga": 366.0,
+      "fee_input": 604.0,
+      "catatan": "Import Stockbit BUY ARCI"
+    },
+    {
+      "tanggal": "2025-06-02",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 3600,
+      "harga": 121.0,
+      "fee_input": 1089.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 3600,
+      "harga": 116.0,
+      "fee_input": 626.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "MBMA",
+      "tipe": "SELL",
+      "lembar": 800,
+      "harga": 370.0,
+      "fee_input": 740.0,
+      "catatan": "Import Stockbit SELL MBMA"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "MBMA",
+      "tipe": "BUY",
+      "lembar": 800,
+      "harga": 366.0,
+      "fee_input": 439.0,
+      "catatan": "Import Stockbit BUY MBMA"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 2600,
+      "harga": 113.0,
+      "fee_input": 735.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "ADHI",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 274.0,
+      "fee_input": 41.0,
+      "catatan": "Import Stockbit BUY ADHI"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 2600,
+      "harga": 110.0,
+      "fee_input": 429.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 2600,
+      "harga": 121.0,
+      "fee_input": 787.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-05-27",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 2400,
+      "harga": 118.0,
+      "fee_input": 425.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-05-27",
+      "kode_saham": "FORE",
+      "tipe": "SELL",
+      "lembar": 700,
+      "harga": 416.0,
+      "fee_input": 728.0,
+      "catatan": "Import Stockbit SELL FORE"
+    },
+    {
+      "tanggal": "2025-05-27",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 117.0,
+      "fee_input": 35.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-05-27",
+      "kode_saham": "FORE",
+      "tipe": "BUY",
+      "lembar": 700,
+      "harga": 414.0,
+      "fee_input": 435.0,
+      "catatan": "Import Stockbit BUY FORE"
+    },
+    {
+      "tanggal": "2025-05-27",
+      "kode_saham": "DEWA",
+      "tipe": "SELL",
+      "lembar": 1800,
+      "harga": 175.0,
+      "fee_input": 788.0,
+      "catatan": "Import Stockbit SELL DEWA"
+    },
+    {
+      "tanggal": "2025-05-15",
+      "kode_saham": "KAQI",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 52.0,
+      "fee_input": 8.0,
+      "catatan": "Import Stockbit BUY KAQI"
+    },
+    {
+      "tanggal": "2025-05-14",
+      "kode_saham": "DEWA",
+      "tipe": "BUY",
+      "lembar": 1800,
+      "harga": 169.0,
+      "fee_input": 456.0,
+      "catatan": "Import Stockbit BUY DEWA"
+    },
+    {
+      "tanggal": "2025-05-14",
+      "kode_saham": "HUMI",
+      "tipe": "SELL",
+      "lembar": 5400,
+      "harga": 57.0,
+      "fee_input": 770.0,
+      "catatan": "Import Stockbit SELL HUMI"
+    },
+    {
+      "tanggal": "2025-05-07",
+      "kode_saham": "HUMI",
+      "tipe": "BUY",
+      "lembar": 5300,
+      "harga": 62.0,
+      "fee_input": 493.0,
+      "catatan": "Import Stockbit BUY HUMI"
+    },
+    {
+      "tanggal": "2025-05-07",
+      "kode_saham": "ADHI",
+      "tipe": "SELL",
+      "lembar": 1200,
+      "harga": 276.0,
+      "fee_input": 828.0,
+      "catatan": "Import Stockbit SELL ADHI"
+    },
+    {
+      "tanggal": "2025-05-07",
+      "kode_saham": "HUMI",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 60.0,
+      "fee_input": 9.0,
+      "catatan": "Import Stockbit BUY HUMI"
+    },
+    {
+      "tanggal": "2025-05-07",
+      "kode_saham": "ADHI",
+      "tipe": "BUY",
+      "lembar": 1200,
+      "harga": 280.0,
+      "fee_input": 504.0,
+      "catatan": "Import Stockbit BUY ADHI"
+    },
+    {
+      "tanggal": "2025-05-07",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 3100,
+      "harga": 110.0,
+      "fee_input": 853.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-05-06",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 3100,
+      "harga": 113.0,
+      "fee_input": 525.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-05-06",
+      "kode_saham": "SOLA",
+      "tipe": "SELL",
+      "lembar": 3300,
+      "harga": 107.0,
+      "fee_input": 883.0,
+      "catatan": "Import Stockbit SELL SOLA"
+    },
+    {
+      "tanggal": "2025-05-05",
+      "kode_saham": "SOLA",
+      "tipe": "BUY",
+      "lembar": 3300,
+      "harga": 92.0,
+      "fee_input": 455.0,
+      "catatan": "Import Stockbit BUY SOLA"
+    },
+    {
+      "tanggal": "2025-05-05",
+      "kode_saham": "KRYA",
+      "tipe": "SELL",
+      "lembar": 3100,
+      "harga": 98.0,
+      "fee_input": 760.0,
+      "catatan": "Import Stockbit SELL KRYA"
+    },
+    {
+      "tanggal": "2025-05-02",
+      "kode_saham": "KRYA",
+      "tipe": "BUY",
+      "lembar": 3100,
+      "harga": 103.0,
+      "fee_input": 479.0,
+      "catatan": "Import Stockbit BUY KRYA"
+    },
+    {
+      "tanggal": "2025-05-02",
+      "kode_saham": "KRYA",
+      "tipe": "SELL",
+      "lembar": 3200,
+      "harga": 102.0,
+      "fee_input": 816.0,
+      "catatan": "Import Stockbit SELL KRYA"
+    },
+    {
+      "tanggal": "2025-04-30",
+      "kode_saham": "KRYA",
+      "tipe": "BUY",
+      "lembar": 3200,
+      "harga": 92.0,
+      "fee_input": 442.0,
+      "catatan": "Import Stockbit BUY KRYA"
+    },
+    {
+      "tanggal": "2025-04-30",
+      "kode_saham": "ADHI",
+      "tipe": "SELL",
+      "lembar": 1000,
+      "harga": 292.0,
+      "fee_input": 730.0,
+      "catatan": "Import Stockbit SELL ADHI"
+    },
+    {
+      "tanggal": "2025-04-30",
+      "kode_saham": "MLPL",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 112.0,
+      "fee_input": 17.0,
+      "catatan": "Import Stockbit BUY MLPL"
+    },
+    {
+      "tanggal": "2025-04-29",
+      "kode_saham": "ADHI",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 290.0,
+      "fee_input": 435.0,
+      "catatan": "Import Stockbit BUY ADHI"
+    },
+    {
+      "tanggal": "2025-04-29",
+      "kode_saham": "CPRO",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 51.0,
+      "fee_input": 13.0,
+      "catatan": "Import Stockbit SELL CPRO"
+    },
+    {
+      "tanggal": "2025-04-29",
+      "kode_saham": "DMAS",
+      "tipe": "SELL",
+      "lembar": 1000,
+      "harga": 183.0,
+      "fee_input": 458.0,
+      "catatan": "Import Stockbit SELL DMAS"
+    },
+    {
+      "tanggal": "2025-04-28",
+      "kode_saham": "DMAS",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 178.0,
+      "fee_input": 267.0,
+      "catatan": "Import Stockbit BUY DMAS"
+    },
+    {
+      "tanggal": "2025-04-28",
+      "kode_saham": "KPIG",
+      "tipe": "SELL",
+      "lembar": 1500,
+      "harga": 124.0,
+      "fee_input": 465.0,
+      "catatan": "Import Stockbit SELL KPIG"
+    },
+    {
+      "tanggal": "2025-04-25",
+      "kode_saham": "KPIG",
+      "tipe": "BUY",
+      "lembar": 1500,
+      "harga": 122.0,
+      "fee_input": 275.0,
+      "catatan": "Import Stockbit BUY KPIG"
+    },
+    {
+      "tanggal": "2025-04-25",
+      "kode_saham": "FORE",
+      "tipe": "SELL",
+      "lembar": 500,
+      "harga": 378.0,
+      "fee_input": 473.0,
+      "catatan": "Import Stockbit SELL FORE"
+    },
+    {
+      "tanggal": "2025-04-24",
+      "kode_saham": "FORE",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 374.0,
+      "fee_input": 224.0,
+      "catatan": "Import Stockbit BUY FORE"
+    },
+    {
+      "tanggal": "2025-04-24",
+      "kode_saham": "BUMI",
+      "tipe": "SELL",
+      "lembar": 1300,
+      "harga": 106.0,
+      "fee_input": 345.0,
+      "catatan": "Import Stockbit SELL BUMI"
+    },
+    {
+      "tanggal": "2025-04-23",
+      "kode_saham": "BUMI",
+      "tipe": "BUY",
+      "lembar": 1300,
+      "harga": 108.0,
+      "fee_input": 211.0,
+      "catatan": "Import Stockbit BUY BUMI"
+    },
+    {
+      "tanggal": "2025-04-23",
+      "kode_saham": "ELIT",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 198.0,
+      "fee_input": 30.0,
+      "catatan": "Import Stockbit BUY ELIT"
+    },
+    {
+      "tanggal": "2025-04-23",
+      "kode_saham": "FORE",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 368.0,
+      "fee_input": 55.0,
+      "catatan": "Import Stockbit BUY FORE"
+    },
+    {
+      "tanggal": "2025-04-23",
+      "kode_saham": "BMTR",
+      "tipe": "SELL",
+      "lembar": 1400,
+      "harga": 141.0,
+      "fee_input": 494.0,
+      "catatan": "Import Stockbit SELL BMTR"
+    },
+    {
+      "tanggal": "2025-04-22",
+      "kode_saham": "BMTR",
+      "tipe": "BUY",
+      "lembar": 1400,
+      "harga": 137.0,
+      "fee_input": 288.0,
+      "catatan": "Import Stockbit BUY BMTR"
+    },
+    {
+      "tanggal": "2025-04-22",
+      "kode_saham": "ADHI",
+      "tipe": "SELL",
+      "lembar": 800,
+      "harga": 246.0,
+      "fee_input": 492.0,
+      "catatan": "Import Stockbit SELL ADHI"
+    },
+    {
+      "tanggal": "2025-04-17",
+      "kode_saham": "ADHI",
+      "tipe": "BUY",
+      "lembar": 800,
+      "harga": 240.0,
+      "fee_input": 288.0,
+      "catatan": "Import Stockbit BUY ADHI"
+    },
+    {
+      "tanggal": "2025-04-17",
+      "kode_saham": "SMRA",
+      "tipe": "SELL",
+      "lembar": 200,
+      "harga": 386.0,
+      "fee_input": 193.0,
+      "catatan": "Import Stockbit SELL SMRA"
+    },
+    {
+      "tanggal": "2025-04-17",
+      "kode_saham": "DGNS",
+      "tipe": "SELL",
+      "lembar": 700,
+      "harga": 179.0,
+      "fee_input": 313.0,
+      "catatan": "Import Stockbit SELL DGNS"
+    },
+    {
+      "tanggal": "2025-03-27",
+      "kode_saham": "SICO",
+      "tipe": "SELL",
+      "lembar": 2000,
+      "harga": 99.0,
+      "fee_input": 495.0,
+      "catatan": "Import Stockbit SELL SICO"
+    },
+    {
+      "tanggal": "2025-03-18",
+      "kode_saham": "KAQI",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 56.0,
+      "fee_input": 25.0,
+      "catatan": "Import Stockbit BUY KAQI"
+    },
+    {
+      "tanggal": "2025-03-18",
+      "kode_saham": "KAQI",
+      "tipe": "BUY",
+      "lembar": 6000,
+      "harga": 60.0,
+      "fee_input": 540.0,
+      "catatan": "Import Stockbit BUY KAQI"
+    },
+    {
+      "tanggal": "2025-03-18",
+      "kode_saham": "BEEF",
+      "tipe": "SELL",
+      "lembar": 500,
+      "harga": 147.0,
+      "fee_input": 184.0,
+      "catatan": "Import Stockbit SELL BEEF"
+    },
+    {
+      "tanggal": "2025-03-13",
+      "kode_saham": "UNIQ",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 640.0,
+      "fee_input": 288.0,
+      "catatan": "Import Stockbit BUY UNIQ"
+    },
+    {
+      "tanggal": "2025-03-12",
+      "kode_saham": "INDX",
+      "tipe": "SELL",
+      "lembar": 1900,
+      "harga": 100.0,
+      "fee_input": 475.0,
+      "catatan": "Import Stockbit SELL INDX"
+    },
+    {
+      "tanggal": "2025-03-11",
+      "kode_saham": "INDX",
+      "tipe": "BUY",
+      "lembar": 1900,
+      "harga": 96.0,
+      "fee_input": 274.0,
+      "catatan": "Import Stockbit BUY INDX"
+    },
+    {
+      "tanggal": "2025-03-11",
+      "kode_saham": "BUVA",
+      "tipe": "SELL",
+      "lembar": 2200,
+      "harga": 87.0,
+      "fee_input": 479.0,
+      "catatan": "Import Stockbit SELL BUVA"
+    },
+    {
+      "tanggal": "2025-03-10",
+      "kode_saham": "BUVA",
+      "tipe": "BUY",
+      "lembar": 2200,
+      "harga": 84.0,
+      "fee_input": 277.0,
+      "catatan": "Import Stockbit BUY BUVA"
+    },
+    {
+      "tanggal": "2025-03-10",
+      "kode_saham": "UNIQ",
+      "tipe": "SELL",
+      "lembar": 300,
+      "harga": 605.0,
+      "fee_input": 454.0,
+      "catatan": "Import Stockbit SELL UNIQ"
+    },
+    {
+      "tanggal": "2025-03-05",
+      "kode_saham": "DGNS",
+      "tipe": "BUY",
+      "lembar": 700,
+      "harga": 174.0,
+      "fee_input": 183.0,
+      "catatan": "Import Stockbit BUY DGNS"
+    },
+    {
+      "tanggal": "2025-03-05",
+      "kode_saham": "AVIA",
+      "tipe": "SELL",
+      "lembar": 300,
+      "harga": 380.0,
+      "fee_input": 285.0,
+      "catatan": "Import Stockbit SELL AVIA"
+    },
+    {
+      "tanggal": "2025-03-05",
+      "kode_saham": "AVIA",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 372.0,
+      "fee_input": 167.0,
+      "catatan": "Import Stockbit BUY AVIA"
+    },
+    {
+      "tanggal": "2025-03-04",
+      "kode_saham": "BKSL",
+      "tipe": "SELL",
+      "lembar": 700,
+      "harga": 82.0,
+      "fee_input": 144.0,
+      "catatan": "Import Stockbit SELL BKSL"
+    },
+    {
+      "tanggal": "2025-03-03",
+      "kode_saham": "SICO",
+      "tipe": "BUY",
+      "lembar": 2000,
+      "harga": 96.0,
+      "fee_input": 288.0,
+      "catatan": "Import Stockbit BUY SICO"
+    },
+    {
+      "tanggal": "2025-03-03",
+      "kode_saham": "BKSL",
+      "tipe": "BUY",
+      "lembar": 700,
+      "harga": 79.0,
+      "fee_input": 83.0,
+      "catatan": "Import Stockbit BUY BKSL"
+    },
+    {
+      "tanggal": "2025-03-03",
+      "kode_saham": "ELSA",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 392.0,
+      "fee_input": 98.0,
+      "catatan": "Import Stockbit SELL ELSA"
+    },
+    {
+      "tanggal": "2025-02-28",
+      "kode_saham": "ELSA",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 384.0,
+      "fee_input": 58.0,
+      "catatan": "Import Stockbit BUY ELSA"
+    },
+    {
+      "tanggal": "2025-02-28",
+      "kode_saham": "ELIT",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 266.0,
+      "fee_input": 399.0,
+      "catatan": "Import Stockbit BUY ELIT"
+    },
+    {
+      "tanggal": "2025-02-26",
+      "kode_saham": "AYAM",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 153.0,
+      "fee_input": 38.0,
+      "catatan": "Import Stockbit SELL AYAM"
+    },
+    {
+      "tanggal": "2025-02-25",
+      "kode_saham": "AYAM",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 150.0,
+      "fee_input": 23.0,
+      "catatan": "Import Stockbit BUY AYAM"
+    },
+    {
+      "tanggal": "2025-02-24",
+      "kode_saham": "MLPL",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 139.0,
+      "fee_input": 35.0,
+      "catatan": "Import Stockbit SELL MLPL"
+    },
+    {
+      "tanggal": "2025-02-20",
+      "kode_saham": "UNIQ",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 585.0,
+      "fee_input": 263.0,
+      "catatan": "Import Stockbit BUY UNIQ"
+    },
+    {
+      "tanggal": "2025-02-19",
+      "kode_saham": "UNIQ",
+      "tipe": "SELL",
+      "lembar": 300,
+      "harga": 605.0,
+      "fee_input": 454.0,
+      "catatan": "Import Stockbit SELL UNIQ"
+    },
+    {
+      "tanggal": "2025-02-11",
+      "kode_saham": "CPRO",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 50.0,
+      "fee_input": 8.0,
+      "catatan": "Import Stockbit BUY CPRO"
+    },
+    {
+      "tanggal": "2025-02-07",
+      "kode_saham": "MLPL",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 136.0,
+      "fee_input": 20.0,
+      "catatan": "Import Stockbit BUY MLPL"
+    },
+    {
+      "tanggal": "2025-02-06",
+      "kode_saham": "KOKA",
+      "tipe": "SELL",
+      "lembar": 200,
+      "harga": 100.0,
+      "fee_input": 50.0,
+      "catatan": "Import Stockbit SELL KOKA"
+    },
+    {
+      "tanggal": "2025-02-05",
+      "kode_saham": "KOKA",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 97.0,
+      "fee_input": 29.0,
+      "catatan": "Import Stockbit BUY KOKA"
+    },
+    {
+      "tanggal": "2025-02-05",
+      "kode_saham": "KOKA",
+      "tipe": "SELL",
+      "lembar": 200,
+      "harga": 106.0,
+      "fee_input": 53.0,
+      "catatan": "Import Stockbit SELL KOKA"
+    },
+    {
+      "tanggal": "2025-02-05",
+      "kode_saham": "KOKA",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 103.0,
+      "fee_input": 31.0,
+      "catatan": "Import Stockbit BUY KOKA"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "UNIQ",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 570.0,
+      "fee_input": 257.0,
+      "catatan": "Import Stockbit BUY UNIQ"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "BRMS",
+      "tipe": "SELL",
+      "lembar": 400,
+      "harga": 386.0,
+      "fee_input": 386.0,
+      "catatan": "Import Stockbit SELL BRMS"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "SMRA",
+      "tipe": "BUY",
+      "lembar": 200,
+      "harga": 454.0,
+      "fee_input": 136.0,
+      "catatan": "Import Stockbit BUY SMRA"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "INET",
+      "tipe": "SELL",
+      "lembar": 800,
+      "harga": 119.0,
+      "fee_input": 238.0,
+      "catatan": "Import Stockbit SELL INET"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "BRMS",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 382.0,
+      "fee_input": 229.0,
+      "catatan": "Import Stockbit BUY BRMS"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "INET",
+      "tipe": "BUY",
+      "lembar": 800,
+      "harga": 117.0,
+      "fee_input": 140.0,
+      "catatan": "Import Stockbit BUY INET"
+    },
+    {
+      "tanggal": "2025-02-04",
+      "kode_saham": "ESSA",
+      "tipe": "SELL",
+      "lembar": 100,
+      "harga": 820.0,
+      "fee_input": 205.0,
+      "catatan": "Import Stockbit SELL ESSA"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "ESSA",
+      "tipe": "BUY",
+      "lembar": 100,
+      "harga": 800.0,
+      "fee_input": 120.0,
+      "catatan": "Import Stockbit BUY ESSA"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "KJEN",
+      "tipe": "SELL",
+      "lembar": 600,
+      "harga": 184.0,
+      "fee_input": 276.0,
+      "catatan": "Import Stockbit SELL KJEN"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "FWCT",
+      "tipe": "SELL",
+      "lembar": 1000,
+      "harga": 166.0,
+      "fee_input": 415.0,
+      "catatan": "Import Stockbit SELL FWCT"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "FWCT",
+      "tipe": "BUY",
+      "lembar": 1000,
+      "harga": 165.0,
+      "fee_input": 248.0,
+      "catatan": "Import Stockbit BUY FWCT"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "KOKA",
+      "tipe": "SELL",
+      "lembar": 1500,
+      "harga": 96.0,
+      "fee_input": 360.0,
+      "catatan": "Import Stockbit SELL KOKA"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "KOKA",
+      "tipe": "BUY",
+      "lembar": 1500,
+      "harga": 94.0,
+      "fee_input": 212.0,
+      "catatan": "Import Stockbit BUY KOKA"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "KOKA",
+      "tipe": "SELL",
+      "lembar": 1800,
+      "harga": 91.0,
+      "fee_input": 410.0,
+      "catatan": "Import Stockbit SELL KOKA"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "KOKA",
+      "tipe": "BUY",
+      "lembar": 1800,
+      "harga": 91.0,
+      "fee_input": 246.0,
+      "catatan": "Import Stockbit BUY KOKA"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "FWCT",
+      "tipe": "SELL",
+      "lembar": 500,
+      "harga": 160.0,
+      "fee_input": 200.0,
+      "catatan": "Import Stockbit SELL FWCT"
+    },
+    {
+      "tanggal": "2025-02-03",
+      "kode_saham": "FWCT",
+      "tipe": "BUY",
+      "lembar": 500,
+      "harga": 159.0,
+      "fee_input": 119.0,
+      "catatan": "Import Stockbit BUY FWCT"
+    },
+    {
+      "tanggal": "2025-01-31",
+      "kode_saham": "KJEN",
+      "tipe": "BUY",
+      "lembar": 600,
+      "harga": 181.0,
+      "fee_input": 163.0,
+      "catatan": "Import Stockbit BUY KJEN"
+    },
+    {
+      "tanggal": "2025-01-31",
+      "kode_saham": "WIRG",
+      "tipe": "SELL",
+      "lembar": 400,
+      "harga": 115.0,
+      "fee_input": 115.0,
+      "catatan": "Import Stockbit SELL WIRG"
+    },
+    {
+      "tanggal": "2025-01-31",
+      "kode_saham": "WIRG",
+      "tipe": "BUY",
+      "lembar": 400,
+      "harga": 114.0,
+      "fee_input": 68.0,
+      "catatan": "Import Stockbit BUY WIRG"
+    },
+    {
+      "tanggal": "2025-01-22",
+      "kode_saham": "BEEF",
+      "tipe": "BUY",
+      "lembar": 500,
+      "harga": 143.0,
+      "fee_input": 107.0,
+      "catatan": "Import Stockbit BUY BEEF"
+    },
+    {
+      "tanggal": "2025-01-22",
+      "kode_saham": "BINO",
+      "tipe": "SELL",
+      "lembar": 300,
+      "harga": 190.0,
+      "fee_input": 143.0,
+      "catatan": "Import Stockbit SELL BINO"
+    },
+    {
+      "tanggal": "2025-01-21",
+      "kode_saham": "BINO",
+      "tipe": "BUY",
+      "lembar": 300,
+      "harga": 174.0,
+      "fee_input": 78.0,
+      "catatan": "Import Stockbit BUY BINO"
+    }
+  ],
+  "arus_dana": [
+    {
+      "tanggal": "2026-04-24",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 416000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2026-03-17",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 1064000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2026-03-11",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 658000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2026-03-01",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 472000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2026-02-09",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 249000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2026-02-02",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 721958.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-10-10",
+      "tipe": "tarik",
+      "arah": "keluar",
+      "jumlah": 20458.0,
+      "catatan": "Penarikan Stockbit"
+    },
+    {
+      "tanggal": "2025-01-26",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 260056.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-01-20",
+      "tipe": "tarik",
+      "arah": "keluar",
+      "jumlah": 26056.0,
+      "catatan": "Penarikan Stockbit"
+    },
+    {
+      "tanggal": "2025-07-28",
+      "tipe": "tarik",
+      "arah": "keluar",
+      "jumlah": 25000.0,
+      "catatan": "Penarikan Stockbit"
+    },
+    {
+      "tanggal": "2025-07-28",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 353203.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 10000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "tipe": "tarik",
+      "arah": "keluar",
+      "jumlah": 10000.0,
+      "catatan": "Penarikan Stockbit"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 230000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-06-19",
+      "tipe": "tarik",
+      "arah": "keluar",
+      "jumlah": 14417.0,
+      "catatan": "Penarikan Stockbit"
+    },
+    {
+      "tanggal": "2025-05-28",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 117000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-04-29",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 105000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-04-09",
+      "tipe": "tarik",
+      "arah": "keluar",
+      "jumlah": 203032.0,
+      "catatan": "Penarikan Stockbit"
+    },
+    {
+      "tanggal": "2025-03-18",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 300000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-03-05",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 60000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-03-03",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 200000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-02-28",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 300000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-02-01",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 55500.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-01-31",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 220000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-01-22",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 10000.0,
+      "catatan": "Setoran Stockbit"
+    },
+    {
+      "tanggal": "2025-01-21",
+      "tipe": "setor",
+      "arah": "masuk",
+      "jumlah": 58500.0,
+      "catatan": "Setoran Stockbit"
+    }
+  ],
+  "dividen": [
+    {
+      "tanggal": "2026-12-22",
+      "kode_saham": "BSBK",
+      "jumlah": 7000.0,
+      "catatan": "Dividen DIVIDEND BSBK"
+    },
+    {
+      "tanggal": "2026-10-20",
+      "kode_saham": "BSBK",
+      "jumlah": 3500.0,
+      "catatan": "Dividen DIVIDEND BSBK"
+    },
+    {
+      "tanggal": "2026-06-10",
+      "kode_saham": "IRSX",
+      "jumlah": 1326.0,
+      "catatan": "Dividen DIVIDEND IRSX"
+    },
+    {
+      "tanggal": "2025-07-31",
+      "kode_saham": "ELIT",
+      "jumlah": 5500.0,
+      "catatan": "Dividen DIVIDEND ELIT"
+    },
+    {
+      "tanggal": "2025-07-09",
+      "kode_saham": "INET",
+      "jumlah": 496.0,
+      "catatan": "Dividen DIVIDEND INET"
+    }
+  ]
+}
