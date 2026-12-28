@@ -23,8 +23,10 @@ Urutan dan isi mengikuti `docs/SPEC.md` v3.3 §18.13.2.
 | `017_cron_jobs.sql` | sudah diterapkan | Helper cron `fn_cron_reminder`, `fn_cron_snapshot`, `fn_cron_rekonsiliasi`, `fn_cron_bersih_log` (khusus `service_role`) + jadwal `pg_cron` idempoten (UTC; reminder, snapshot, rekonsiliasi, retensi log 90 hari) |
 | `018_backup_service.sql` | sudah diterapkan | `fn_export_json_service(p_user)` untuk backup terjadwal `service_role` lewat `scripts/backup.mjs` |
 | `019_service_role_grants.sql` | sudah diterapkan | Grant eksplisit `service_role` (schema/tabel/sequence/function + default privileges); anon/authenticated tidak berubah; terverifikasi akses tabel 200 di cloud |
+| `020_rpc_impor_arus_dana.sql` | sudah diterapkan | `rpc_impor_arus_dana` — impor atomik arus kas (setoran/penarikan/biaya/bunga/koreksi) per broker, validasi baris, idempotency key, maks 500 baris; ACL hanya `authenticated` |
+| `021_rpc_impor_arus_dana_dedup.sql` | sudah diterapkan | Perbaikan race condition idempotensi: `on conflict (user_id, idempotency_key) do nothing` lalu fallback ke batch yang sudah ada; rollback batch bila validasi/insert gagal |
 
-Status cloud: `001`–`019` sudah terpasang di Supabase Cloud. `019` terbukti memberi akses tabel
+Status cloud: `001`–`021` sudah terpasang di Supabase Cloud. `019` dan `020` terbukti memberi akses tabel
 `service_role` (backup + health check sukses); jadwal `pg_cron` aktif (rekonsiliasi/retensi log
 tercatat di `sync_log`). Lihat [`docs/DEPLOY.md`](../docs/DEPLOY.md) §1.
 
@@ -37,7 +39,7 @@ npm run test:sql
 `scripts/test-sql.mjs` menjalankan `supabase/tests/*.sql` di PGlite (tanpa Docker): membuat
 database baru per file, memasang stub `auth.users`/`auth.uid()` + role `anon`, `authenticated`,
 `service_role` (bypassrls, tanpa default grant seperti cloud), menerapkan seluruh migration
-`001`–`019`, lalu menjalankan test di dalam transaksi yang di-rollback. Runner gagal (exit 1)
+`001`–`021`, lalu menjalankan test di dalam transaksi yang di-rollback. Runner gagal (exit 1)
 jika ada error SQL, tidak ada baris `test_hasil`, atau ada `ok=false`.
 
 | File | Cakupan |
@@ -58,11 +60,11 @@ jika ada error SQL, tidak ada baris `test_hasil`, atau ada `ok=false`.
 
 ## Aturan
 
-1. Database baru dibangun dari 001–019, bukan dari migration tambalan.
+1. Database baru dibangun dari 001–021, bukan dari migration tambalan.
 2. FK kepemilikan selalu composite `(user_id, ...)`, bukan single-column.
 3. Sumber finansial memakai `on delete restrict`; derived boleh cascade.
 4. Jangan menyalin blok yang ditandai `DEPRECATED v3.3` di spec.
-5. File 001-019 sudah dijalankan pada Postgres 17 (PGlite/WASM) dengan stub `auth.users`: migration bersih, fixture valid, SQL test suite `supabase/tests/001`-`006` lulus 36/36, 4 negative ownership test gagal sesuai harapan. Verifikasi di Supabase lokal tetap menunggu Docker.
+5. File 001-021 sudah dijalankan pada Postgres 17 (PGlite/WASM) dengan stub `auth.users`: migration bersih, fixture valid, SQL test suite `supabase/tests/001`-`007` lulus 41/41 (termasuk `007_cash_import.sql` T59–T63 impor arus kas), 4 negative ownership test gagal sesuai harapan.
 6. Replay diuji untuk beli, jual, transfer, dividen saham, split 1:2/1:5, reverse 5:1 (T25/T29), agregasi pecahan lot nol lembar, cash compensation, split lalu jual, idempotensi recompute, dan snapshot harian idempoten.
 7. RPC mutasi diuji untuk validasi input, idempotensi, oversell rollback, update/hapus yang ditolak replay, transfer dua kaki, harga manual, dan rebuild snapshot.
 8. RPC baca diuji untuk dashboard (termasuk filter broker), portofolio, TWR + IHSG forward fill, perbandingan broker, realized P/L, validasi transaksi/transfer, rekonsiliasi, dan export JSON.

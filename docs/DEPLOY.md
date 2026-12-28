@@ -36,8 +36,8 @@ backup. `npm run test:sql` menjalankan round-trip backup/restore T51 di PGlite.
 
 ### 1.1 Terapkan migration `019` (dan pastikan `017`–`018` + `pg_cron`)
 
-Jangan mengubah migration `001`–`019` yang sudah terpasang. Project cloud saat ini sudah memuat
-`001`–`019`; langkah di bawah dipakai untuk project baru atau bila salah satu grant belum ada.
+Jangan mengubah migration `001`–`021` yang sudah terpasang. Project cloud saat ini sudah memuat
+`001`–`021`; langkah di bawah dipakai untuk project baru atau bila salah satu grant belum ada.
 
 1. Buka **Supabase Dashboard → Database → Extensions**, aktifkan **`pg_cron`** (jika belum).
    Ekstensi ini gratis dan tersedia di paket Free.
@@ -45,7 +45,7 @@ Jangan mengubah migration `001`–`019` yang sudah terpasang. Project cloud saat
    (idempoten). Tanpa ini `service_role` ditolak `42501 permission denied for table ...` saat
    backup/health check mengakses `sync_log`/`profiles`.
 3. Jika project belum pernah menjalankan `017`/`018` (mis. project baru): jalankan
-   `017_cron_jobs.sql` lalu `018_backup_service.sql`; project baru kosong menjalankan `001`–`019`
+   `017_cron_jobs.sql` lalu `018_backup_service.sql`; project baru kosong menjalankan `001`–`021`
    berurutan. Jika `017` sudah terpasang tetapi jadwal belum muncul (mis. `pg_cron` baru
    diaktifkan belakangan), jalankan ulang `017` (aman/idempoten).
 
@@ -302,7 +302,7 @@ Jalankan sekali secara manual setelah migration `019` diterapkan dan backup pert
 
 ## 6. Checklist rilis online
 
-- [x] Migration `001`–`019` terpasang; `019` grant `service_role` terverifikasi; `pg_cron` aktif (rekonsiliasi & retensi log tercatat, reminder/snapshot diuji manual).
+- [x] Migration `001`–`021` terpasang; `019` grant `service_role` terverifikasi; `pg_cron` aktif (rekonsiliasi & retensi log tercatat, reminder/snapshot diuji manual).
 - [ ] Verifikasi 4 job tampil di `cron.job` lewat SQL Editor.
 - [ ] `sync_log` menunjukkan reminder/snapshot/rekonsiliasi sukses 3 hari berturut-turut.
 - [ ] Vercel production aktif dengan HTTPS; env hanya URL + anon key (+ Sentry DSN).

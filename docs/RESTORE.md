@@ -128,7 +128,7 @@ Restore penuh dilakukan lewat `scripts/restore.mjs`, yang memanggil RPC `fn_rest
 
 1. **Amankan data lama.** Jika project lama masih bisa diakses, unduh backup JSON terbaru lewat
    Pengaturan → Backup. Simpan file `jurnal-saham-backup-YYYY-MM-DD.json` di tempat aman.
-2. **Siapkan project baru.** Buat project Supabase, lalu jalankan seluruh migration `001`–`019`
+2. **Siapkan project baru.** Buat project Supabase, lalu jalankan seluruh migration `001`–`021`
    secara berurutan.
 3. **Buat user auth.** Authentication → Users → Add user. Profil awal dibuat oleh trigger; jangan
    membuat profil dari client.

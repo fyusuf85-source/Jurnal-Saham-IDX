@@ -1,6 +1,13 @@
 # Changelog
 
-## [3.3] — 13 Desember 2026
+## [3.3.1] — 28 Desember 2026
+
+### Ditambahkan
+- Migration `020_rpc_impor_arus_dana.sql`: Impor atomik arus kas (setoran, penarikan, biaya, bunga, koreksi) dengan validasi baris, kunci idempotensi (`idempotency_key`), dan pencegahan insert parsial.
+- Migration `021_rpc_impor_arus_dana_dedup.sql`: Perbaikan race condition idempotensi impor arus kas (`on conflict (user_id, idempotency_key) do nothing` + fallback batch_id); rollback batch bila validasi atau insert gagal.
+- Test SQL `supabase/tests/007_cash_import.sql` (T59–T63): Menguji impor sukses, idempotensi, penolakan baris tidak valid, isolasi broker user lain, dan batasan max 500 baris (total 41 SQL test lulus).
+- Pembaruan UI Impor (`ImporPage.tsx`): Alur khusus untuk impor arus kas Stockbit dengan file picker terpisah, pratinjau data, dan manajemen batch.
+- Perbaikan kontras aksesibilitas tema (`--muted-foreground` dan `--profit`) memenuhi standar AA.
 
 Konsolidasi v3.2 + Amendemen Kanonik §18. Tidak ada perubahan keputusan LOCKED P-1..P-9.
 
