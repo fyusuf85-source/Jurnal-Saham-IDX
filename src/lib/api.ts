@@ -226,6 +226,23 @@ export interface ImporTransaksiInput {
   p_idempotency_key: string;
 }
 
+export interface ImporArusDanaBarisInput {
+  baris: number;
+  tanggal: string;
+  tipe: 'setoran' | 'penarikan' | 'biaya' | 'bunga' | 'koreksi';
+  arah: 'masuk' | 'keluar';
+  jumlah: number;
+  catatan?: string | null;
+}
+
+export interface ImporArusDanaInput {
+  p_sekuritas_id: string;
+  p_baris: ImporArusDanaBarisInput[];
+  p_idempotency_key: string;
+  p_nama_file?: string | null;
+  p_sumber?: string;
+}
+
 export interface BangunUlangSnapshotResponse extends RpcMutationResponse {
   rebuilt: number;
   dari: string | null;
@@ -418,6 +435,15 @@ export const api = {
       p_baris: input.p_baris,
       p_sumber: input.p_sumber,
       p_idempotency_key: input.p_idempotency_key,
+    }),
+
+  imporArusDana: (input: ImporArusDanaInput) =>
+    rpcMentah<import('@/types/domain').ImporArusDanaResponse>('rpc_impor_arus_dana', {
+      p_sekuritas_id: input.p_sekuritas_id,
+      p_baris: input.p_baris,
+      p_idempotency_key: input.p_idempotency_key,
+      p_nama_file: input.p_nama_file ?? null,
+      p_sumber: input.p_sumber ?? 'impor',
     }),
 
   batalkanImpor: (batchId: string) =>

@@ -14,13 +14,14 @@ import {
   Upload,
   XCircle,
 } from 'lucide-react';
-import { api, type ImporBarisInput } from '@/lib/api';
+import { api, type ImporArusDanaBarisInput, type ImporBarisInput } from '@/lib/api';
 import { queryKeys } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
 import {
   formatAngka,
   formatHarga,
   formatPersen,
+  formatRupiah,
   formatTanggalWaktu,
 } from '@/lib/format';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -59,6 +60,7 @@ import {
   bandingkanTransaksiBroker,
   type BarisTransaksiBroker,
 } from './rekonsiliasiImport';
+import { parseArusKasCsv, type HasilArusKasCsv } from './arusKasImport';
 
 const BTN_PRIMARY =
   'inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50';
@@ -83,6 +85,12 @@ const LANGKAH = [
 ] as const;
 
 type Step = 1 | 2 | 3 | 4;
+type JenisImpor = 'transaksi' | 'arus-kas';
+
+interface HasilImporArusKas extends HasilArusKasCsv {
+  namaFile: string;
+  batch: import('@/types/domain').ImporArusDanaResponse | null;
+}
 
 function IndikatorLangkah({ step }: { step: Step }) {
   return (
@@ -143,6 +151,8 @@ function buatKunciIdempotensi(): string {
 export function ImporPage() {
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>(1);
+  const [jenisImpor, setJenisImpor] = useState<JenisImpor>('transaksi');
+  const [arusKasHasil, setArusKasHasil] = useState<HasilImporArusKas | null>(null);
   const [preset, setPreset] = useState<PresetKey>('manual');
   const [brokerId, setBrokerId] = useState('');
   const [fileInfo, setFileInfo] = useState<{ nama: string; ukuran: number; sheet: string } | null>(
@@ -162,6 +172,7 @@ export function ImporPage() {
 
   const idemRef = useRef('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cashFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const brokersQ = useQuery({
     queryKey: queryKeys.sekuritas(),
@@ -389,6 +400,37 @@ export function ImporPage() {
     },
   });
 
+  const cashImportMut = useMutation({
+    mutationFn: async () => {
+      if (!arusKasHasil || arusKasHasil.errors.length > 0 || arusKasHasil.rows.length === 0) {
+        throw new Error('File arus kas belum valid.');
+      }
+      if (!brokerTerpilihId) throw new Error('Pilih broker terlebih dahulu.');
+      if (!idemRef.current) idemRef.current = buatKunciIdempotensi();
+      const rows: ImporArusDanaBarisInput[] = arusKasHasil.rows.map((row) => ({
+        baris: row.baris,
+        tanggal: row.tanggal,
+        tipe: row.tipe,
+        arah: row.arah,
+        jumlah: row.jumlah,
+        catatan: row.catatan,
+      }));
+      return api.imporArusDana({
+        p_sekuritas_id: brokerTerpilihId,
+        p_baris: rows,
+        p_idempotency_key: idemRef.current,
+        p_nama_file: arusKasHasil.namaFile,
+        p_sumber: 'stockbit-csv',
+      });
+    },
+    onSuccess: (res) => {
+      setArusKasHasil((prev) => (prev ? { ...prev, batch: res } : prev));
+      setAksiError(res.ok ? null : res.message ?? 'Impor arus kas gagal.');
+      if (res.ok) { void qc.invalidateQueries(); setStep(4); }
+    },
+    onError: (e: Error) => setAksiError(e.message),
+  });
+
   const cancelMut = useMutation({
     mutationFn: (batchId: string) => api.batalkanImpor(batchId),
     onSuccess: (res, batchId) => {
@@ -423,6 +465,8 @@ export function ImporPage() {
     setCancelError(null);
     setDibatalkanBatchId(null);
     setParseError(null);
+    setArusKasHasil(null);
+    setJenisImpor('transaksi');
   }
 
   function ubahPreset(next: PresetKey) {
@@ -451,6 +495,26 @@ export function ImporPage() {
       return next;
     });
     resetIdem();
+  }
+
+  async function tanganiFileArusKas(ev: ChangeEvent<HTMLInputElement>) {
+    const file = ev.target.files?.[0];
+    ev.target.value = '';
+    if (!file) return;
+    setAksiError(null);
+    setParseError(null);
+    setIsParsing(true);
+    idemRef.current = '';
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran file melebihi 5 MB.');
+      const hasil = parseArusKasCsv(await file.text());
+      setArusKasHasil({ ...hasil, namaFile: sanitasiNamaFile(file.name), batch: null });
+      setStep(2);
+    } catch (error) {
+      setParseError(error instanceof Error ? error.message : 'File arus kas gagal dibaca.');
+    } finally {
+      setIsParsing(false);
+    }
   }
 
   async function tanganiFile(ev: ChangeEvent<HTMLInputElement>) {
@@ -540,9 +604,32 @@ export function ImporPage() {
         <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-5">
           <h2 className="text-base font-semibold">1. Upload file</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pilih file CSV atau Excel (.xlsx/.xls) berisi transaksi. File dibaca di browser dan
-            tidak disimpan di server.
+            Pilih jenis data yang ingin diimpor. File dibaca di browser, divalidasi lebih dulu, dan tidak disimpan ke server.
           </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={() => setJenisImpor('transaksi')} aria-pressed={jenisImpor === 'transaksi'} className={cn('rounded-lg border p-4 text-left',jenisImpor==='transaksi'?'border-primary bg-primary/5':'hover:bg-muted/40')}>
+              <span className="block text-sm font-semibold">Transaksi saham</span>
+              <span className="mt-1 block text-xs text-muted-foreground">Beli/jual, validasi ticker dan FIFO.</span>
+            </button>
+            <button type="button" onClick={() => setJenisImpor('arus-kas')} aria-pressed={jenisImpor === 'arus-kas'} className={cn('rounded-lg border p-4 text-left',jenisImpor==='arus-kas'?'border-primary bg-primary/5':'hover:bg-muted/40')}>
+              <span className="block text-sm font-semibold">Arus kas</span>
+              <span className="mt-1 block text-xs text-muted-foreground">Setoran, penarikan, biaya, bunga, atau koreksi.</span>
+            </button>
+          </div>
+          {jenisImpor === 'arus-kas' ? (
+            <>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button type="button" disabled={isParsing} onClick={() => cashFileInputRef.current?.click()} className={BTN_PRIMARY}>
+                  {isParsing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                  {isParsing ? 'Membaca file…' : 'Pilih CSV Arus Kas'}
+                </button>
+                <input ref={cashFileInputRef} type="file" accept=".csv,text/csv" className="sr-only" onChange={(e)=>void tanganiFileArusKas(e)} disabled={isParsing} />
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Header wajib: tanggal,tipe,arah,jumlah,catatan · tanggal dd/mm/yyyy atau yyyy-mm-dd · maks 5 MB/500 baris.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Tidak mencatat beli/jual saham atau dividen. Tiap file hanya satu broker. Import atomik: jika satu baris error, tidak ada baris disimpan.</p>
+            </>
+          ) : (
+          <>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -597,10 +684,50 @@ export function ImporPage() {
               </li>
             </ul>
           </div>
+          </>
+          )}
         </section>
       )}
 
-      {step === 2 && (
+      {step === 2 && jenisImpor === 'arus-kas' && arusKasHasil && (
+        <div className="space-y-4">
+          <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold">Pratinjau arus kas</h2>
+                <p className="mt-1 text-xs text-muted-foreground">{arusKasHasil.namaFile} · {arusKasHasil.total} baris · {arusKasHasil.rows.length} valid · {arusKasHasil.errors.length} error</p>
+              </div>
+              <button type="button" onClick={resetSemua} className="text-xs font-medium text-primary hover:underline">Ganti file</button>
+            </div>
+            <label className="mt-4 block space-y-1 text-sm">
+              <span className="text-xs font-medium text-muted-foreground">Broker tujuan arus kas</span>
+              <select value={brokerTerpilihId} onChange={(e)=>ubahBroker(e.target.value)} disabled={brokersQ.isLoading} className="h-11 w-full rounded-md border bg-background px-3 text-sm">
+                <option value="">Pilih broker</option>
+                {brokers.map((item)=><option key={item.id} value={item.id}>{item.nama}</option>)}
+              </select>
+            </label>
+            {arusKasHasil.rows.length>0 && (
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(['setoran','penarikan','biaya','bunga'] as const).map((tipe)=>{
+                  const total=arusKasHasil.rows.filter((r)=>r.tipe===tipe).reduce((sum,r)=>sum+r.jumlah,0);
+                  const count=arusKasHasil.rows.filter((r)=>r.tipe===tipe).length;
+                  return <div key={tipe} className="rounded-md border p-3"><p className="text-xs text-muted-foreground">{tipe} · {count}</p><p className="angka mt-1 text-sm font-semibold">{formatRupiah(total)}</p></div>;
+                })}
+              </div>
+            )}
+            {arusKasHasil.errors.length>0 && <div className="mt-4 rounded-md border border-loss/30 bg-loss/5 p-3 text-sm text-loss"><p className="font-semibold">Impor akan ditolak sampai semua baris valid.</p><ul className="mt-2 list-disc space-y-1 pl-5">{arusKasHasil.errors.slice(0,20).map((error,i)=><li key={`${error.baris}-${i}`}>Baris {error.baris}: {error.pesan}</li>)}</ul></div>}
+            <div className="mt-4 overflow-x-auto rounded-md border"><table className="min-w-full text-left text-xs"><thead className="bg-muted/50"><tr>{['Baris','Tanggal','Tipe','Arah','Jumlah','Catatan'].map((label)=><th key={label} className="whitespace-nowrap border-b px-3 py-2 font-medium text-muted-foreground">{label}</th>)}</tr></thead><tbody>{arusKasHasil.rows.slice(0,50).map((row)=><tr key={row.baris}><td className="border-b px-3 py-2">{row.baris}</td><td className="border-b px-3 py-2">{row.tanggal}</td><td className="border-b px-3 py-2">{row.tipe}</td><td className="border-b px-3 py-2">{row.arah}</td><td className="angka border-b px-3 py-2 text-right">{formatRupiah(row.jumlah)}</td><td className="border-b px-3 py-2">{row.catatan ?? '—'}</td></tr>)}</tbody></table></div>
+            {arusKasHasil.rows.length>50 && <p className="mt-2 text-xs text-muted-foreground">Menampilkan 50 dari {arusKasHasil.rows.length} baris.</p>}
+            {aksiError && <p role="alert" className="mt-3 text-sm text-loss">{aksiError}</p>}
+            <button type="button" disabled={cashImportMut.isPending||arusKasHasil.errors.length>0||arusKasHasil.rows.length===0||!brokerTerpilihId} onClick={()=>cashImportMut.mutate()} className={`${BTN_PRIMARY} mt-4 w-full`}>
+              {cashImportMut.isPending ? 'Mengimpor arus kas…' : `Impor ${arusKasHasil.rows.length} arus kas`}
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">Batch atomik dan idempoten. Seluruh baris tersimpan atau tidak ada yang tersimpan.</p>
+          </section>
+        </div>
+      )}
+
+      {step === 2 && jenisImpor === 'transaksi' && (
         <div className="space-y-4">
           <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1009,6 +1136,14 @@ export function ImporPage() {
               )}
             </>
           )}
+        </section>
+      )}
+
+      {step === 4 && jenisImpor === 'arus-kas' && arusKasHasil?.batch && (
+        <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-5">
+          <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 text-profit" /><div><h2 className="text-lg font-semibold">Impor arus kas selesai</h2><p className="mt-1 text-sm text-muted-foreground">{arusKasHasil.batch.sukses} dari {arusKasHasil.batch.total} baris tersimpan atomik.</p></div></div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"><div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Total baris</p><p className="angka mt-1 text-lg font-semibold">{arusKasHasil.batch.total}</p></div><div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Sukses</p><p className="angka mt-1 text-lg font-semibold text-profit">{arusKasHasil.batch.sukses}</p></div><div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Gagal</p><p className="angka mt-1 text-lg font-semibold text-loss">{arusKasHasil.batch.gagal}</p></div><div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Batch</p><p className="mt-1 truncate text-xs font-mono">{arusKasHasil.batch.batch_id}</p></div></div>
+          <button type="button" onClick={resetSemua} className={`${BTN_SECONDARY} mt-4`}>Impor file lain</button>
         </section>
       )}
 

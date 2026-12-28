@@ -332,6 +332,19 @@ export interface ImporBatalkanResponse extends RpcMutationResponse {
   dihapus?: number;
 }
 
+export interface ImporArusDanaResponse {
+  ok: boolean;
+  error_code?: string | null;
+  message?: string | null;
+  batch_id: string | null;
+  total: number;
+  sukses: number;
+  gagal: number;
+  errors: ImporErrorRow[];
+  warnings: string[];
+  duplicate_batch?: boolean;
+}
+
 export interface WatchlistRow {
   id: string;
   user_id: string;
