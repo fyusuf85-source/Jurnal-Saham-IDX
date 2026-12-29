@@ -1,4 +1,4 @@
-name: Daily Price Fetch, News Monitor & Telegram Alert
+name: Daily Price Fetch, ML Predict, News Monitor & Telegram Alert
 
 on:
   schedule:
@@ -15,11 +15,21 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Install dependencies
         run: |
-          pip install requests loguru
+          pip install requests loguru pandas numpy scikit-learn
+
+      - name: Create .env.backup from secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nTELEGRAM_BOT_TOKEN=%s\nTELEGRAM_CHAT_ID=%s\n' \
+            "$SUPABASE_URL" "$SUPABASE_SERVICE_ROLE_KEY" "$TELEGRAM_BOT_TOKEN" "$TELEGRAM_CHAT_ID" > .env.backup
 
       - name: Fetch Realtime Prices
         env:
@@ -27,6 +37,34 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           python3 scripts/fetch-prices.py
+
+      - name: Fetch Historical Prices (6 bulan)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 scripts/fetch-historical-prices.py || echo "historical fetch warning"
+
+      - name: ML Price Prediction (Ridge Regression)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 scripts/ml-price-predict.py || echo "ml predict warning"
+
+      - name: Auto Rebalancing
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 scripts/auto-rebalance.py || echo "rebalance warning"
+
+      - name: Export Dashboard Data
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 scripts/export-dashboard-data.py || echo "dashboard export warning"
 
       - name: Run News Monitor (Market & Development Opportunities)
         env:
