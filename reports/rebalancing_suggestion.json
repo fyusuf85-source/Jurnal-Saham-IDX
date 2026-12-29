@@ -1,44 +1,36 @@
 {
-  "generated_at": "2026-12-29T12:05:41.317568",
-  "total_value": 100000000,
+  "generated_at": "2026-12-29T12:08:06.207132",
+  "total_value": 108400800.0,
   "suggestions": [
     {
       "kode": "ADRO",
       "action": "BELI",
-      "lots": 44,
-      "diff": 10000000.0,
-      "curr_pct": 0.0,
+      "lots": 39,
+      "diff": 8824080.0,
+      "curr_pct": 1.8597648725839662,
       "target_pct": 10.0
     },
     {
       "kode": "PTBA",
       "action": "BELI",
-      "lots": 27,
-      "diff": 8000000.0,
+      "lots": 30,
+      "diff": 8672064.0,
       "curr_pct": 0.0,
       "target_pct": 8.0
     },
     {
       "kode": "MBMA",
       "action": "BELI",
-      "lots": 208,
-      "diff": 8000000.0,
+      "lots": 225,
+      "diff": 8672064.0,
       "curr_pct": 0.0,
       "target_pct": 8.0
     },
     {
-      "kode": "BUMI",
-      "action": "BELI",
-      "lots": 495,
-      "diff": 6000000.0,
-      "curr_pct": 0.0,
-      "target_pct": 6.0
-    },
-    {
       "kode": "BRMS",
       "action": "BELI",
-      "lots": 283,
-      "diff": 6000000.0,
+      "lots": 306,
+      "diff": 6504048.0,
       "curr_pct": 0.0,
       "target_pct": 6.0
     },
@@ -46,7 +38,7 @@
       "kode": "ANTM",
       "action": "BELI",
       "lots": 0,
-      "diff": 6000000.0,
+      "diff": 6504048.0,
       "curr_pct": 0.0,
       "target_pct": 6.0
     },
@@ -54,7 +46,7 @@
       "kode": "ASII",
       "action": "BELI",
       "lots": 0,
-      "diff": 6000000.0,
+      "diff": 6504048.0,
       "curr_pct": 0.0,
       "target_pct": 6.0
     },
@@ -62,15 +54,23 @@
       "kode": "BBCA",
       "action": "BELI",
       "lots": 0,
-      "diff": 6000000.0,
+      "diff": 6504048.0,
       "curr_pct": 0.0,
+      "target_pct": 6.0
+    },
+    {
+      "kode": "BUMI",
+      "action": "BELI",
+      "lots": 493,
+      "diff": 5971648.0,
+      "curr_pct": 0.4911402867875514,
       "target_pct": 6.0
     },
     {
       "kode": "UNIQ",
       "action": "BELI",
-      "lots": 273,
-      "diff": 5000000.0,
+      "lots": 296,
+      "diff": 5420040.0,
       "curr_pct": 0.0,
       "target_pct": 5.0
     },
@@ -78,7 +78,7 @@
       "kode": "TLKM",
       "action": "BELI",
       "lots": 0,
-      "diff": 5000000.0,
+      "diff": 5420040.0,
       "curr_pct": 0.0,
       "target_pct": 5.0
     },
@@ -86,7 +86,7 @@
       "kode": "PGAS",
       "action": "BELI",
       "lots": 0,
-      "diff": 4000000.0,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
       "target_pct": 4.0
     },
@@ -94,31 +94,15 @@
       "kode": "MRAS",
       "action": "BELI",
       "lots": 0,
-      "diff": 4000000.0,
-      "curr_pct": 0.0,
-      "target_pct": 4.0
-    },
-    {
-      "kode": "MEDC",
-      "action": "BELI",
-      "lots": 35,
-      "diff": 4000000.0,
-      "curr_pct": 0.0,
-      "target_pct": 4.0
-    },
-    {
-      "kode": "TINS",
-      "action": "BELI",
-      "lots": 14,
-      "diff": 4000000.0,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
       "target_pct": 4.0
     },
     {
       "kode": "SMRA",
       "action": "BELI",
-      "lots": 161,
-      "diff": 4000000.0,
+      "lots": 174,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
       "target_pct": 4.0
     },
@@ -126,23 +110,23 @@
       "kode": "DIVK",
       "action": "BELI",
       "lots": 0,
-      "diff": 4000000.0,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
       "target_pct": 4.0
     },
     {
       "kode": "BUVA",
       "action": "BELI",
-      "lots": 130,
-      "diff": 4000000.0,
+      "lots": 141,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
       "target_pct": 4.0
     },
     {
       "kode": "INET",
       "action": "BELI",
-      "lots": 296,
-      "diff": 4000000.0,
+      "lots": 321,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
       "target_pct": 4.0
     },
@@ -150,17 +134,33 @@
       "kode": "MNCN",
       "action": "BELI",
       "lots": 0,
-      "diff": 4000000.0,
+      "diff": 4336032.0,
       "curr_pct": 0.0,
+      "target_pct": 4.0
+    },
+    {
+      "kode": "TINS",
+      "action": "BELI",
+      "lots": 13,
+      "diff": 3770032.0,
+      "curr_pct": 0.5221363679972841,
       "target_pct": 4.0
     },
     {
       "kode": "TOWR",
       "action": "BELI",
       "lots": 0,
-      "diff": 2000000.0,
+      "diff": 2168016.0,
       "curr_pct": 0.0,
       "target_pct": 2.0
+    },
+    {
+      "kode": "MEDC",
+      "action": "BELI",
+      "lots": 10,
+      "diff": 1214032.0,
+      "curr_pct": 2.88005254573767,
+      "target_pct": 4.0
     }
   ]
 }

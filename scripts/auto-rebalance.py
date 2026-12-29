@@ -25,21 +25,26 @@ TARGET_ALLOC = {
 }
 
 def fetch_positions():
-    """Ambil posisi saham dari transaksi (simulasi ringkas dari last known close)."""
-    req = urllib.request.Request(f"{URL}/rest/v1/transaksi?select=kode_saham,jumlah_lembar,harga_beli", headers=HEADERS)
+    """Ambil posisi saham dari transaksi (agregasi net)."""
+    req = urllib.request.Request(f"{URL}/rest/v1/transaksi?select=kode_saham,tipe,lembar,harga", headers=HEADERS)
     try:
         with urllib.request.urlopen(req) as resp:
             data = json.loads(resp.read().decode())
     except Exception as e:
         print("Gagal ambil transaksi:", e)
         return {}
-    # Agregasi jumlah lembar per saham
+    # Agregasi net lembar (beli - jual)
     positions = {}
     for d in data:
         k = d['kode_saham']
-        jml = d.get('jumlah_lembar', 0)
-        positions[k] = positions.get(k, 0) + jml
-    return positions
+        jml = int(d.get('lembar') or 0)
+        tipe = (d.get('tipe') or '').lower()
+        if tipe == 'beli':
+            positions[k] = positions.get(k, 0) + jml
+        elif tipe == 'jual':
+            positions[k] = positions.get(k, 0) - jml
+    # Filter hanya posisi positif
+    return {k: v for k, v in positions.items() if v > 0}
 
 def fetch_latest_prices():
     """Ambil harga terakhir tiap saham dari harga_harian."""
@@ -96,6 +101,9 @@ def rebalance(positions, prices, total_cash=100_000_000):
     report = {
         "generated_at": datetime.now().isoformat(),
         "total_value": total_value,
+        "portfolio_value": total_portfolio_value,
+        "positions_count": len(positions),
+        "cash_assumed": total_cash,
         "suggestions": suggestions
     }
     with open("reports/rebalancing_suggestion.json", "w") as f:
